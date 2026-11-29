@@ -155,7 +155,8 @@ def verify(record: dict, pinned: dict | None = None) -> dict:
         "checks": [claim.get("check") for claim in claims],
         "commit": body.get("commit"),
         "run_id": body.get("run_id"),
-        "identity": "pinned" if pinned is not None and not failures else body.get("identity"),
+        # A record that failed a check does not get to say whose run it was.
+        "identity": "unverified" if failures else body.get("identity"),
         "failures": failures,
     }
 

@@ -1,0 +1,28 @@
+{
+  "schema": "nti.conformance-run/1",
+  "run_id": "70b6315b493109e9c8994593868684db",
+  "commit": "903135e4d9726195eefbe1efcbb4bf43456382be",
+  "generated_at": "2026-11-29T12:52:09Z",
+  "platform": "Linux/x86_64/python3.13.15",
+  "claims": [
+    {
+      "check": "validate",
+      "exit_code": 0,
+      "passed": true,
+      "last_line": "\u2713 Preimage rule matches conformance/issue-18/preimage_reproducibility.json."
+    },
+    {
+      "check": "mutation_matrix",
+      "exit_code": 0,
+      "passed": true,
+      "last_line": "15 of 17 cases must fail; 0 mismatch(es)."
+    }
+  ],
+  "identity": "pinned",
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "sha256:c36b8fac222d0d5a0bc272a9dd961d5bc0cd985d34944feefcf5ea01e63a5d0f",
+    "public_key": "zs2m0/6NkhaIaj2oK82eh7Cr0ZK+06rVjzc1yx3bHng=",
+    "value": "dilIKPzjNapcAWNlsdoZs76LDsmE+6IOL7ZzLuGX9B50gmypSODtTBLE7/gR0KrH5DU1Cecaxzfu/XNFmbHBCA=="
+  }
+}
