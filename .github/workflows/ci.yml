@@ -46,3 +46,18 @@ jobs:
 
       - name: Run the validator mutation matrix
         run: python3 conformance/mutation_matrix.py
+
+      - name: Write a signed record of this run
+        run: python3 conformance/run_record.py make --out run-record.json --commit "$GITHUB_SHA"
+
+      - name: Verify the record and its tamper controls
+        run: |
+          python3 conformance/run_record.py verify run-record.json
+          python3 conformance/run_record.py self-test
+
+      - name: Retain the run record
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: conformance-run-record
+          path: run-record.json
+          if-no-files-found: warn
