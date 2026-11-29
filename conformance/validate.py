@@ -2,83 +2,206 @@
 """
 NTI-1 Conformance Validator & Code Block Runner
 Verifies conformance examples and executes all Python code blocks embedded in Markdown specifications.
+
+Two things this validator must not do, both of which it used to:
+
+* Build the event-hash preimage by joining fields with a delimiter. NTI-1 §3.4
+  forbids it, because a field value containing the delimiter makes two different
+  events produce one preimage. The preimage is RFC 8785 (JCS) canonical JSON, as
+  `conformance/issue-18/preimage_reproducibility.json` specifies.
+* Accept a chain on linkage alone. NTI-1 §3.4 requires completeness to be
+  anchored, because every valid prefix link-verifies. `conformance/audit_anchor.json`
+  carries the expected length and final head, and both are checked.
 """
 
+import argparse
 import glob
 import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent
 
+EVENT_FIELDS = (
+    "event_id",
+    "agent_id",
+    "request_hash",
+    "decision",
+    "reason",
+    "timestamp",
+    "parent_hash",
+)
 
-def validate_conformance_examples() -> None:
-    """Validate JSON structure and Merkle chain integrity of conformance examples."""
-    identity_path = ROOT_DIR / "conformance" / "identity.json"
-    policy_path = ROOT_DIR / "conformance" / "capability_policy.json"
-    audit_path = ROOT_DIR / "conformance" / "audit_log.json"
+GENESIS_PARENT = "0" * 64
 
-    print("Checking conformance examples...")
+# An identity is active, or it is not. A value outside this set is not a
+# lifecycle state, and accepting it would let "banana" read as active.
+REVOCATION_STATUSES = frozenset({"active", "suspended", "revoked", "expired"})
 
-    # 1. Identity validation
-    with open(identity_path, "r", encoding="utf-8") as f:
+
+def jcs(value: object) -> str:
+    """RFC 8785 canonical JSON: sorted keys, no insignificant whitespace, UTF-8."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def event_preimage(event: dict) -> str:
+    """The canonical text an event hash commits to, over the fields NTI-1 §3.4 names."""
+    missing = [field for field in EVENT_FIELDS if field not in event]
+    if missing:
+        raise ValueError(f"audit event missing required fields: {missing}")
+    return jcs({field: event[field] for field in EVENT_FIELDS})
+
+
+def event_hash(event: dict) -> str:
+    return hashlib.sha256(event_preimage(event).encode("utf-8")).hexdigest()
+
+
+def parse_timestamp(value: str) -> datetime:
+    text = value[:-1] + "+00:00" if value.endswith("Z") else value
+    stamp = datetime.fromisoformat(text)
+    if stamp.tzinfo is None:
+        raise ValueError(f"timestamp {value!r} carries no timezone")
+    return stamp.astimezone(timezone.utc)
+
+
+def validate_identity(root: Path) -> None:
+    with open(root / "conformance" / "identity.json", "r", encoding="utf-8") as f:
         identity = json.load(f)
-    required_identity_keys = {"agent_id", "algorithm", "public_key_pem", "revocation_status", "created_at"}
-    if not required_identity_keys.issubset(identity.keys()):
-        raise ValueError(f"identity.json missing required keys: {required_identity_keys - set(identity.keys())}")
+    required = {"agent_id", "algorithm", "public_key_pem", "revocation_status", "created_at"}
+    if not required.issubset(identity.keys()):
+        raise ValueError(f"identity.json missing required keys: {required - set(identity.keys())}")
     if identity["algorithm"] != "CRYSTALS-Dilithium5":
         raise ValueError("identity.json must specify CRYSTALS-Dilithium5 algorithm")
+    status = identity["revocation_status"]
+    if status not in REVOCATION_STATUSES:
+        raise ValueError(
+            f"identity.json revocation_status {status!r} is not one of "
+            f"{sorted(REVOCATION_STATUSES)}"
+        )
 
-    # 2. Policy validation
-    with open(policy_path, "r", encoding="utf-8") as f:
+
+def validate_policy(root: Path) -> None:
+    with open(root / "conformance" / "capability_policy.json", "r", encoding="utf-8") as f:
         policy = json.load(f)
-    required_policy_keys = {"policy_id", "agent_id", "granted_capabilities"}
-    if not required_policy_keys.issubset(policy.keys()):
-        raise ValueError(f"capability_policy.json missing required keys: {required_policy_keys - set(policy.keys())}")
+    required = {"policy_id", "agent_id", "granted_capabilities"}
+    if not required.issubset(policy.keys()):
+        raise ValueError(
+            f"capability_policy.json missing required keys: {required - set(policy.keys())}"
+        )
 
-    # 3. Audit trail Merkle chain validation
-    with open(audit_path, "r", encoding="utf-8") as f:
+
+def validate_audit(root: Path) -> None:
+    with open(root / "conformance" / "audit_log.json", "r", encoding="utf-8") as f:
         events = json.load(f)
+    with open(root / "conformance" / "audit_anchor.json", "r", encoding="utf-8") as f:
+        anchor = json.load(f)
 
-    if not isinstance(events, list) or len(events) == 0:
+    if not isinstance(events, list) or not events:
         raise ValueError("audit_log.json must contain a non-empty list of events")
 
-    expected_parent = "0" * 64
+    # Linkage, hashes, uniqueness and order.
+    expected_parent = GENESIS_PARENT
+    seen_ids: set[str] = set()
+    previous_stamp: datetime | None = None
     for idx, event in enumerate(events):
         if event["parent_hash"] != expected_parent:
-            raise ValueError(f"Audit log chain broken at index {idx}: expected parent {expected_parent}, got {event['parent_hash']}")
-
-        payload = f"{event['event_id']}:{event['agent_id']}:{event['request_hash']}:{event['decision']}:{event['reason']}:{event['timestamp']}:{event['parent_hash']}"
-        calculated_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-        if calculated_hash != event["event_hash"]:
-            raise ValueError(f"Audit log hash mismatch at index {idx}: expected {calculated_hash}, got {event['event_hash']}")
-
+            raise ValueError(
+                f"Audit log chain broken at index {idx}: "
+                f"expected parent {expected_parent}, got {event['parent_hash']}"
+            )
+        calculated = event_hash(event)
+        if calculated != event["event_hash"]:
+            raise ValueError(
+                f"Audit log hash mismatch at index {idx}: expected {calculated}, "
+                f"got {event['event_hash']}"
+            )
+        if event["event_id"] in seen_ids:
+            raise ValueError(f"Audit log repeats event_id {event['event_id']!r} at index {idx}")
+        seen_ids.add(event["event_id"])
+        stamp = parse_timestamp(event["timestamp"])
+        if previous_stamp is not None and stamp < previous_stamp:
+            raise ValueError(
+                f"Audit log goes back in time at index {idx}: {event['timestamp']} "
+                f"follows an event at {previous_stamp.isoformat()}"
+            )
+        previous_stamp = stamp
         expected_parent = event["event_hash"]
 
+    # Completeness. Every valid prefix of a chain link-verifies, so the length and
+    # the head are what separate a complete log from a truncated one (T-4.1).
+    expected_length = anchor["expected_length"]
+    if len(events) != expected_length:
+        raise ValueError(
+            f"Audit log holds {len(events)} events; the anchor expects {expected_length} "
+            "(a shorter chain is a truncated log, a longer one was not anchored)"
+        )
+    if anchor.get("genesis_parent", GENESIS_PARENT) != events[0]["parent_hash"]:
+        raise ValueError(
+            f"Audit log does not start at the anchored genesis parent: "
+            f"{events[0]['parent_hash']}"
+        )
+    final_head = events[-1]["event_hash"]
+    if final_head != anchor["final_head"]:
+        raise ValueError(
+            f"Audit log head {final_head} is not the anchored head {anchor['final_head']}"
+        )
+
+
+def validate_conformance_examples(root: Path = ROOT_DIR) -> None:
+    """Validate structure, chain integrity and completeness of the conformance examples."""
+    print("Checking conformance examples...")
+    validate_identity(root)
+    validate_policy(root)
+    validate_audit(root)
     print("✓ Conformance examples successfully validated.")
 
 
-def run_code_blocks() -> None:
+def self_test() -> None:
+    """Check the preimage rule against the fixture that states it."""
+    fixture = json.loads(
+        (ROOT_DIR / "conformance" / "issue-18" / "preimage_reproducibility.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    canonical = event_preimage(fixture["event"])
+    if canonical != fixture["jcs_canonical"]:
+        raise ValueError(
+            "preimage does not match the fixture's canonical form:\n"
+            f"  computed: {canonical}\n  fixture:  {fixture['jcs_canonical']}"
+        )
+    digest = event_hash(fixture["event"])
+    if digest != fixture["event_hash_sha256"]:
+        raise ValueError(
+            f"event hash {digest} does not match the fixture's {fixture['event_hash_sha256']}"
+        )
+    collision = fixture["delimiter_collision"]
+    joined = lambda event: ":".join([event["decision"], event["reason"]])  # noqa: E731
+    if joined(collision["a"]) != joined(collision["b"]):
+        raise ValueError("fixture no longer demonstrates the delimiter collision it records")
+    if jcs(collision["a"]) == jcs(collision["b"]):
+        raise ValueError("canonical JSON collides where the fixture says it does not")
+    print("✓ Preimage rule matches conformance/issue-18/preimage_reproducibility.json.")
+
+
+def run_code_blocks(root: Path = ROOT_DIR) -> None:
     """Extract and execute all Python code blocks from Markdown files."""
     print("Extracting and executing Python code blocks...")
 
-    md_files = glob.glob(str(ROOT_DIR / "**" / "*.md"), recursive=True)
+    md_files = glob.glob(str(root / "**" / "*.md"), recursive=True)
     block_count = 0
 
     for filepath in md_files:
         with open(filepath, "r", encoding="utf-8") as f:
             content = f.read()
 
-        # Find code blocks marked with ```python ... ```
         blocks = re.findall(r"```python\s*\n(.*?)```", content, re.DOTALL)
         for idx, block in enumerate(blocks, start=1):
             block_count += 1
-            print(f"  Executing Python block {idx} in {Path(filepath).relative_to(ROOT_DIR)}...")
+            print(f"  Executing Python block {idx} in {Path(filepath).relative_to(root)}...")
 
-            # Prepare global namespace for execution
             global_ns = {}
             try:
                 exec(block, global_ns)
@@ -90,9 +213,32 @@ def run_code_blocks() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--root",
+        default=str(ROOT_DIR),
+        help="repository root holding conformance/ (default: this repository)",
+    )
+    parser.add_argument(
+        "--examples-only",
+        action="store_true",
+        help="skip the Markdown code blocks, for a fast structural check",
+    )
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="check the event-hash preimage rule against its fixture and exit",
+    )
+    args = parser.parse_args()
+    root = Path(args.root)
+
     try:
-        validate_conformance_examples()
-        run_code_blocks()
+        if args.self_test:
+            self_test()
+            return
+        validate_conformance_examples(root)
+        if not args.examples_only:
+            run_code_blocks(root)
         print("\nAll conformance checks passed successfully!")
     except Exception as err:
         print(f"\n❌ Validation failed: {err}", file=sys.stderr)

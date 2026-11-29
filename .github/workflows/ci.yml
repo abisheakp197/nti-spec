@@ -40,3 +40,9 @@ jobs:
 
       - name: Run Conformance Validator & Code Block Execution
         run: python3 conformance/validate.py
+
+      - name: Check the event-hash preimage rule against its fixture
+        run: python3 conformance/validate.py --self-test
+
+      - name: Run the validator mutation matrix
+        run: python3 conformance/mutation_matrix.py
