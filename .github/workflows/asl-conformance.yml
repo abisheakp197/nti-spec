@@ -63,16 +63,30 @@ jobs:
           cargo +1.90.0 --version >> rust-regression-results/toolchain.txt
           sha256sum .nti-engine/ube-foundation/Cargo.lock conformance/rust/nti_regressions.rs > rust-regression-results/SHA256SUMS.txt
           set +e
-          cargo +1.90.0 test --locked --manifest-path .nti-engine/ube-foundation/Cargo.toml --test nti_conformance_regressions -- --nocapture 2>&1 | tee rust-regression-results/cargo.log
+          # One thread: with --nocapture and parallel tests the harness
+          # interleaves its output and "test <name> ... FAILED" can be split
+          # across lines, which made this check fail for a baseline that had
+          # reproduced both defects exactly as intended.
+          cargo +1.90.0 test --locked --manifest-path .nti-engine/ube-foundation/Cargo.toml --test nti_conformance_regressions -- --nocapture --test-threads=1 2>&1 | tee rust-regression-results/cargo.log
           cargo_status=${PIPESTATUS[0]}
           set -e
           test "$cargo_status" = 101
           python - <<'PY'
+          import re
           from pathlib import Path
+
           log = Path("rust-regression-results/cargo.log").read_text()
           assert "test result: FAILED. 0 passed; 2 failed;" in log
-          for case in ("unsigned_capability_cannot_grant_authority", "required_quorum_blocks_dispatch_when_one_module_is_available"):
-              assert f"test {case} ... FAILED" in log
+
+          # The name must be reported as failing, whether on the harness line or
+          # in the failures list at the end; both are output a reader can check.
+          listed = set(re.findall(r"^    (\w+)$", log, re.M))
+          for case in (
+              "unsigned_capability_cannot_grant_authority",
+              "required_quorum_blocks_dispatch_when_one_module_is_available",
+          ):
+              intact = re.search(rf"^test {case} \.\.\. FAILED$", log, re.M)
+              assert intact or case in listed, f"{case} was not reported as failing"
           print("Pinned vulnerable baseline reproduced both expected assertion failures.")
           PY
 
