@@ -8,7 +8,7 @@ Nothing here needs a network, and nothing here needs to trust the machine that
 ran it, provided the reader has the public key out of band.
 
     python conformance/run_record.py make --out run.json [--key FILE] [--commit SHA]
-    python conformance/run_record.py verify run.json
+    python conformance/run_record.py verify run.json [--pinned conformance/keys/run-record-2026.json]
     python conformance/run_record.py self-test          # tamper controls
 
 `make` runs the checks itself and records their exit status, so the record
@@ -20,6 +20,11 @@ key and a reader who has its public key pinned knows who ran it. Without one, a
 fresh key is generated and the record says so: the signature then proves the
 bytes are intact, not who wrote them. A record with no signature at all is
 refused by `verify` rather than counted as a pass.
+
+`verify --pinned` checks the record against a published key file and fails when
+the record names any other key, or when it was signed outside that key's window.
+The window is what lets a key be retired without invalidating the records it
+already signed: `until` closes it for new records and leaves old ones verifiable.
 """
 
 from __future__ import annotations
@@ -40,9 +45,15 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from cryptography.hazmat.primitives.serialization import (
+    Encoding,
+    NoEncryption,
+    PrivateFormat,
+    PublicFormat,
+)
 
 SCHEMA = "nti.conformance-run/1"
+PINNED_SCHEMA = "nti.run-record-keys/1"
 HERE = Path(__file__).resolve().parent
 #: The checks a record carries, and how each is run.
 CHECKS = (
@@ -102,7 +113,7 @@ def make(commit: str, key: Ed25519PrivateKey, attributed: bool) -> dict:
     }
 
 
-def verify(record: dict) -> dict:
+def verify(record: dict, pinned: dict | None = None) -> dict:
     """Return the one line a reader gets: what was checked and what failed."""
     failures: list[str] = []
     signature = record.get("signature")
@@ -124,6 +135,9 @@ def verify(record: dict) -> dict:
     ):
         failures.append("E_HEAD_UNVERIFIED: key_id is not the hash of the key presented")
 
+    if pinned is not None:
+        failures.extend(pinned_failures(pinned, signature, str(body.get("generated_at", ""))))
+
     claims = body.get("claims") or []
     if not claims:
         failures.append("E_MANIFEST_PARTIAL: no check was recorded")
@@ -141,14 +155,52 @@ def verify(record: dict) -> dict:
         "checks": [claim.get("check") for claim in claims],
         "commit": body.get("commit"),
         "run_id": body.get("run_id"),
+        "identity": "pinned" if pinned is not None and not failures else body.get("identity"),
         "failures": failures,
     }
+
+
+def pinned_failures(pinned: dict, signature: dict, generated_at: str) -> list[str]:
+    """Why this record does not come from the pinned key, in the window claimed."""
+    if pinned.get("schema") != PINNED_SCHEMA:
+        return [f"E_HEAD_UNVERIFIED: pinned file is not {PINNED_SCHEMA}"]
+    entry = next(
+        (k for k in pinned.get("keys") or [] if k.get("key_id") == signature.get("key_id")),
+        None,
+    )
+    if entry is None:
+        return ["E_HEAD_UNVERIFIED: the record names a key that is not pinned"]
+    if base64.b64encode(
+        Ed25519PublicKey.from_public_bytes(
+            base64.b64decode(str(entry.get("public_key", "")), validate=True)
+        ).public_bytes(Encoding.Raw, PublicFormat.Raw)
+    ).decode("ascii") != str(signature.get("public_key")):
+        return ["E_HEAD_UNVERIFIED: the pinned key_id carries a different key"]
+    day = generated_at[:10]
+    if not day or day < str(entry.get("from", "")):
+        return ["E_HEAD_UNVERIFIED: signed before the pinned key was in use"]
+    until = entry.get("until")
+    if until is not None and day > str(until):
+        return ["E_HEAD_UNVERIFIED: signed after the pinned key was retired"]
+    return []
 
 
 def self_test() -> int:
     """Tamper with a good record and confirm each change is refused."""
     key = Ed25519PrivateKey.from_private_bytes(secrets.token_bytes(32))
+    other = Ed25519PrivateKey.from_private_bytes(b"\x01" * 32)
     good = make("0" * 40, key, attributed=False)
+    pinned = {
+        "schema": PINNED_SCHEMA,
+        "keys": [
+            {
+                "key_id": good["signature"]["key_id"],
+                "public_key": good["signature"]["public_key"],
+                "from": good["generated_at"][:10],
+                "until": None,
+            }
+        ],
+    }
     controls = {
         "untouched": (good, True),
         "a count changed": ({**good, "claims": [{**good["claims"][0], "passed": False}]}, False),
@@ -174,7 +226,27 @@ def self_test() -> int:
         verdict = "ok" if ok == should_pass else "WRONG"
         wrong += ok != should_pass
         print(f"{verdict:6} {name}: verified={ok}, expected={should_pass}")
-    print(f"{len(controls) - wrong} of {len(controls)} controls right")
+
+    # The pinned controls: right key passes, a stranger's key does not, and a key
+    # retired before the record was signed does not either.
+    strangers = make("0" * 40, other, attributed=False)
+    retired = {
+        "schema": PINNED_SCHEMA,
+        "keys": [{**pinned["keys"][0], "until": "2000-01-01"}],
+    }
+    pinned_controls = {
+        "the pinned key": (good, pinned, True),
+        "a key that is not pinned": (strangers, pinned, False),
+        "a key retired before this record": (good, retired, False),
+    }
+    for name, (record, keys, should_pass) in pinned_controls.items():
+        ok = verify(record, keys)["ok"]
+        verdict = "ok" if ok == should_pass else "WRONG"
+        wrong += ok != should_pass
+        print(f"{verdict:6} {name}: verified={ok}, expected={should_pass}")
+
+    total = len(controls) + len(pinned_controls)
+    print(f"{total - wrong} of {total} controls right")
     return 0 if wrong == 0 else 1
 
 
@@ -187,11 +259,45 @@ def main() -> int:
     make_cmd.add_argument("--commit", default="", help="the commit the run is about")
     verify_cmd = sub.add_parser("verify", help="check a record and say what fails")
     verify_cmd.add_argument("record")
+    verify_cmd.add_argument("--pinned", help="a published key file the record must name")
+    keygen_cmd = sub.add_parser("keygen", help="a new signing key, private half kept out of git")
+    keygen_cmd.add_argument("--private", required=True, help="where to write the 32-byte seed")
+    keygen_cmd.add_argument("--public", required=True, help="where to write the pinned key file")
+    keygen_cmd.add_argument("--from", dest="start", default="", help="first day it is in use")
     sub.add_parser("self-test", help="tamper controls")
     args = parser.parse_args()
 
     if args.command == "self-test":
         return self_test()
+
+    if args.command == "keygen":
+        key = Ed25519PrivateKey.generate()
+        public = _public(key)
+        private_path = Path(args.private)
+        seed = key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+        private_path.write_text(seed.hex() + "\n", encoding="utf-8")
+        private_path.chmod(0o600)
+        start = args.start or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        Path(args.public).write_text(
+            json.dumps(
+                {
+                    "schema": PINNED_SCHEMA,
+                    "keys": [
+                        {
+                            "key_id": key_id(public),
+                            "public_key": base64.b64encode(public).decode("ascii"),
+                            "from": start,
+                            "until": None,
+                        }
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(json.dumps({"key_id": key_id(public), "from": start}))
+        return 0
 
     if args.command == "make":
         if args.key:
@@ -205,7 +311,10 @@ def main() -> int:
         print(json.dumps({"record": args.out, "ok": result["ok"], "identity": record["identity"]}))
         return 0 if result["ok"] else 1
 
-    result = verify(json.loads(Path(args.record).read_text(encoding="utf-8")))
+    pinned = (
+        json.loads(Path(args.pinned).read_text(encoding="utf-8")) if args.pinned else None
+    )
+    result = verify(json.loads(Path(args.record).read_text(encoding="utf-8")), pinned)
     print(json.dumps(result))
     return 0 if result["ok"] else 1
 

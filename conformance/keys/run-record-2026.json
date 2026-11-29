@@ -1,0 +1,11 @@
+{
+  "schema": "nti.run-record-keys/1",
+  "keys": [
+    {
+      "key_id": "sha256:c36b8fac222d0d5a0bc272a9dd961d5bc0cd985d34944feefcf5ea01e63a5d0f",
+      "public_key": "zs2m0/6NkhaIaj2oK82eh7Cr0ZK+06rVjzc1yx3bHng=",
+      "from": "2026-11-29",
+      "until": null
+    }
+  ]
+}
