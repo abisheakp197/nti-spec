@@ -1,15 +1,15 @@
 # NTI Specification
 
-> **Status (read first).** This is a *draft proposal* (version 1.0.0-draft) under public discussion, principally in the W3C AI Agent Protocol Community Group (public-agentprotocol). It is **not a ratified standard** and not the output of any accredited standards-development organization; "Standard 1" and "NTI Foundation" are working names of this draft project, not accreditation claims. Normative language (MUST/SHOULD) should be read as proposal language pending community review.
+> **Status (read first).** This is a *draft proposal* (version 1.0.0-draft) under public discussion, principally in the W3C AI Agent Protocol Community Group (public-agentprotocol). It is **not a ratified standard** and not the output of any accredited standards-development organization. Normative language (MUST/SHOULD) should be read as proposal language pending community review.
 
-## Neutral Trust Infrastructure — Standard 1
+## Neutral Trust Infrastructure — Specification 1
 
 [![License: CSL 1.0](https://img.shields.io/badge/License-Community%20Specification%201.0-lightgrey.svg)](./LICENSE)
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/10507/badge)](https://bestpractices.coreinfrastructure.org/projects/10507)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abisheakp197/nti-spec/badge)](https://scorecard.dev/viewer/?uri=github.com/abisheakp197/nti-spec)
 [![NTI Version](https://img.shields.io/badge/NTI--1-v1.0.0--draft-blue.svg)](./VERSION)
 
-**Neutral Trust Infrastructure — Standard 1 (NTI-1)** is the foundational open standard for post-quantum, zero-trust governance of autonomous AI agents. NTI-1 defines formal technical requirements across five core pillars, establishing verifiable trust, non-repudiation, and BFT multi-agent consensus for enterprise deployment environments.
+**Neutral Trust Infrastructure — Specification 1 (NTI-1)** is a draft specification for post-quantum, zero-trust governance of autonomous AI agents. NTI-1 defines formal technical requirements across five core pillars, establishing verifiable trust, non-repudiation, and BFT multi-agent consensus for enterprise deployment environments.
 
 ---
 
@@ -38,7 +38,7 @@ NTI-1 specifies the **5 core pillars** that any compliant AI agent system MUST i
 ## Compliance Levels
 
 - **NTI-1 Level 1 (Basic)** — Requires Pillars 1 (Principal-Bound Identity) and 4 (Audit). Recommended for non-critical internal tools.
-- **NTI-1 Level 2 (Standard)** — Requires all 5 Pillars. Recommended for regulated production agent workflows.
+- **NTI-1 Level 2 (Full)** — Requires all 5 Pillars. Recommended for regulated production agent workflows.
 - **NTI-1 Level 3 (Enterprise)** — Requires all 5 Pillars + Hardware Security Module (HSM) key storage, SOC 2 Type II, ISO 27001, and 99.99% availability SLA. Recommended for banking, healthcare, and government systems.
 
 ---
@@ -90,7 +90,7 @@ Framework integrations:
 
 ### 3. Verify Conformance
 
-Run the official NTI-1 conformance validator against the standard examples or your system outputs:
+Run the official NTI-1 conformance validator against the example vectors or your system outputs:
 
 ```bash
 python3 conformance/validate.py
@@ -127,7 +127,7 @@ The reference implementation's source code is licensed separately under Apache-2
 ```mermaid
 graph TD
     subgraph SPEC["NTI-1 Specification (The Rulebook)"]
-        NTI1["NTI-1.md Standard"]
+        NTI1["NTI-1.md Specification"]
         RFCS["RFC Amendments"]
         CONF_TESTS["Testable Requirement Suites"]
     end
@@ -142,7 +142,7 @@ graph TD
 
     subgraph LEVELS["Conformance Levels"]
         LVL1["Level 1: Basic (Principal-Bound Identity + Audit)"]
-        LVL2["Level 2: Standard (All 5 Pillars)"]
+        LVL2["Level 2: Full (All 5 Pillars)"]
         LVL3["Level 3: Enterprise (5 Pillars + HSM + SLA + Audits)"]
     end
 
