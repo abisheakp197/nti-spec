@@ -17,6 +17,7 @@ Two things this validator must not do, both of which it used to:
 import argparse
 import glob
 import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -186,12 +187,37 @@ def self_test() -> None:
     print("✓ Preimage rule matches conformance/issue-18/preimage_reproducibility.json.")
 
 
+IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.MULTILINE)
+
+
+def missing_dependency(block: str) -> str | None:
+    """The first third-party module a block imports that is not installed.
+
+    A specification checkout does not carry the runtime package, so a block that
+    imports it cannot run here. Skipping it is honest only if the reason is said
+    out loud and a missing standard-library module still fails: that would be a
+    defect in the block, not a missing extra.
+    """
+    stdlib = getattr(sys, "stdlib_module_names", frozenset())
+    for name in IMPORT_RE.findall(block):
+        if name in stdlib:
+            continue
+        try:
+            found = importlib.util.find_spec(name)
+        except (ImportError, ValueError):
+            found = None
+        if found is None:
+            return name
+    return None
+
+
 def run_code_blocks(root: Path = ROOT_DIR) -> None:
     """Extract and execute all Python code blocks from Markdown files."""
     print("Extracting and executing Python code blocks...")
 
     md_files = glob.glob(str(root / "**" / "*.md"), recursive=True)
     block_count = 0
+    skipped: list[str] = []
 
     for filepath in md_files:
         with open(filepath, "r", encoding="utf-8") as f:
@@ -200,7 +226,15 @@ def run_code_blocks(root: Path = ROOT_DIR) -> None:
         blocks = re.findall(r"```python\s*\n(.*?)```", content, re.DOTALL)
         for idx, block in enumerate(blocks, start=1):
             block_count += 1
-            print(f"  Executing Python block {idx} in {Path(filepath).relative_to(root)}...")
+            relative = Path(filepath).relative_to(root)
+
+            absent = missing_dependency(block)
+            if absent is not None:
+                skipped.append(f"{relative} block {idx}: requires {absent}")
+                print(f"  Skipped Python block {idx} in {relative}: requires {absent}, which is not installed.")
+                continue
+
+            print(f"  Executing Python block {idx} in {relative}...")
 
             global_ns = {}
             try:
@@ -209,7 +243,12 @@ def run_code_blocks(root: Path = ROOT_DIR) -> None:
                 print(f"❌ Error executing block {idx} in {filepath}: {e}", file=sys.stderr)
                 raise
 
-    print(f"✓ Executed {block_count} Python code blocks with 0 errors.")
+    executed = block_count - len(skipped)
+    message = f"✓ Executed {executed} Python code blocks with 0 errors."
+    if skipped:
+        packages = sorted({entry.rsplit("requires ", 1)[1] for entry in skipped})
+        message += f" {len(skipped)} skipped for missing optional packages: {', '.join(packages)}."
+    print(message)
 
 
 def main() -> None:

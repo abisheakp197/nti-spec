@@ -136,7 +136,9 @@ let mut token = CapabilityToken {
 token.signature = issuer_key.sign(&token.message_to_sign()).to_bytes().to_vec();
 ```
 
-In Python, with the issuer key:
+In Python, with the issuer key. This block needs the runtime package
+`ube-foundation`, which a specification-only checkout does not carry: the
+validator skips it there and says so, rather than failing on an import.
 
 ```python
 import json
