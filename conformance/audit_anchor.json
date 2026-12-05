@@ -1,0 +1,7 @@
+{
+  "note": "Completeness anchor for conformance/audit_log.json. NTI-1 \u00a73.4 and T-4.1 require a truncated log to be refused, and every valid prefix of a hash chain link-verifies. The expected length and final head are published here so that a shorter or re-hashed chain is not accepted as complete. Changing this file is a change to the trust root: in a deployment the head is witnessed or published externally, and this example pins it so the check is reproducible.",
+  "expected_length": 2,
+  "genesis_parent": "0000000000000000000000000000000000000000000000000000000000000000",
+  "final_head": "c1adb139eeb14f00dfa46162cfb8d9d28bc6d9943397b2f19c9bbd903cd0212a",
+  "event_hash_rule": "SHA-256 over RFC 8785 (JCS) canonical JSON of event_id, agent_id, request_hash, decision, reason, timestamp, parent_hash"
+}

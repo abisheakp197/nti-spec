@@ -2,28 +2,43 @@
 
 This file lists the maintainers of the Neutral Trust Infrastructure (NTI)
 project. Maintainers are responsible for reviewing and merging contributions,
-setting technical direction, and upholding the project's
-[Code of Conduct](CODE_OF_CONDUCT.md).
+setting technical direction, and upholding the project's [Code of Conduct](CODE_OF_CONDUCT.md).
+
+This list matches the maintainer list in the reference implementation repository
+([`Neutral-Trust-Infrastructure/MAINTAINERS.md`](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/MAINTAINERS.md)).
 
 ## Active Maintainers
 
 | Name | Role | Project / Organization | GitHub |
 | :--- | :--- | :--- | :--- |
 | Abisheak P. | Lead Architect | NTI (Neutral Trust Infrastructure) | [@abisheakp197](https://github.com/abisheakp197) |
-| Steven Zhao (Xinghua) | initial TSC seat of the proposed TSC | Independent — no organizational affiliation | [@zhaoxinghua09-cell](https://github.com/zhaoxinghua09-cell) |
+| Steven Zhao (Xinghua) | Initial TSC Member (Standards Capacity) | Independent Researcher | [@zhaoxinghua09-cell](https://github.com/zhaoxinghua09-cell) |
+| Larry Lewis | Initial TSC Member | Personal Capacity (W3C ATP CG Chair — separate affiliation) | [@bigblackcoder](https://github.com/bigblackcoder) |
 
-Steven Zhao (Xinghua) — initial TSC seat of the proposed TSC. Independent
-researcher (ORCID: 0009-0001-0512-1237). Writing in a personal capacity, with no
-organizational affiliation, and not representing any organization.
+## Maintainer Affiliations
+
+Steven Zhao (Xinghua) participates as an independent researcher
+(ORCID: 0009-0001-0512-1237) and serves as an Initial TSC Member (Standards
+Capacity), contributing standards and specification governance rather than
+day-to-day code maintenance. He writes in a personal capacity, with no
+organizational affiliation, and does not represent any organization.
+
+Larry Lewis (@bigblackcoder) serves as an Initial TSC Member, participating in a
+personal capacity and covering runtime security and conformance. His role as
+Chair of the W3C Agent Trust Protocol Community Group is a **separate
+affiliation**: it is not an NTI role, and it does not represent W3C participation
+in, review of, or endorsement of NTI.
 
 ## Organizational Independence
 
-NTI is an independent project. No third-party organization is represented in this
-file, and no single organization holds more than one seat. The project is
-committed to growing the maintainer base and to meeting the LF Decentralized
-Trust diversity expectation over time (see the
-[Project Lifecycle](https://lf-decentralized-trust.github.io/governance/governing-documents/project-lifecycle/)
-diversity criteria).
+NTI meets the ≥2 independent party requirement by including maintainers from NTI
+(Abisheak P.), an independent researcher (Steven Zhao), and a W3C Community Group
+Chair acting in a personal capacity (Larry Lewis).
+
+No single organization holds more than one seat. The project is committed to
+growing the maintainer base further, in line
+with the LF Decentralized Trust [Project Lifecycle](https://lf-decentralized-trust.github.io/governance/governing-documents/project-lifecycle/)
+diversity criteria.
 
 ## Maintainer Responsibilities
 

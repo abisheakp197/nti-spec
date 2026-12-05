@@ -24,19 +24,40 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Markdown Linter
-        run: npm install -g "markdownlint-cli@0.50.0"
+        run: npm ci
 
       - name: Run Markdown Linter
-        run: markdownlint "*.md" "**/*.md"
+        run: npx --no-install markdownlint "*.md" "**/*.md"
 
       - name: Install Python dependencies
-        run: pip install "requests==2.32.3"
+        run: python -m pip install --require-hashes -r requirements-ci.txt
 
       - name: Run Link Checker
         run: python3 scripts/check_links.py
 
       - name: Run Conformance Validator & Code Block Execution
         run: python3 conformance/validate.py
+
+      - name: Check the event-hash preimage rule against its fixture
+        run: python3 conformance/validate.py --self-test
+
+      - name: Run the validator mutation matrix
+        run: python3 conformance/mutation_matrix.py
+
+      - name: Write a signed record of this run
+        run: python3 conformance/run_record.py make --out run-record.json --commit "$GITHUB_SHA"
+
+      - name: Verify the record and its tamper controls
+        run: |
+          python3 conformance/run_record.py verify run-record.json
+          python3 conformance/run_record.py self-test
+
+      - name: Retain the run record
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: conformance-run-record
+          path: run-record.json
+          if-no-files-found: warn

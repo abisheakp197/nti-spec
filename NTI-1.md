@@ -1,8 +1,8 @@
-# NTI-1 Specification: Neutral Trust Infrastructure - Standard 1
+# NTI-1 Specification: Neutral Trust Infrastructure — Specification 1
 
 **License:** Community Specification License 1.0 (CSL) | **Version:** 1.0.0-draft
 
-> **Status (read first).** This is a *draft proposal* (version 1.0.0-draft) under public discussion, principally in the W3C AI Agent Protocol Community Group (public-agentprotocol). It is **not a ratified standard** and not the output of any accredited standards-development organization; "Standard 1" and "NTI Foundation" are working names of this draft project, not accreditation claims. Normative language (MUST/SHOULD) should be read as proposal language pending community review.
+> **Status (read first).** This is a *draft proposal* (version 1.0.0-draft) under public discussion, principally in the W3C AI Agent Protocol Community Group (public-agentprotocol). It is **not a ratified standard** and not the output of any accredited standards-development organization. Normative language (MUST/SHOULD) should be read as proposal language pending community review.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@
 
 ## 1. Introduction
 
-This document specifies NTI-1, the foundational open standard for post-quantum, zero-trust governance of autonomous AI agents. NTI-1 defines formal technical requirements across five core pillars, establishing verifiable trust, non-repudiation, and BFT multi-agent consensus for enterprise deployment environments.
+This document specifies NTI-1, a draft specification for post-quantum, zero-trust governance of autonomous AI agents. NTI-1 defines formal technical requirements across five core pillars, establishing verifiable trust, non-repudiation, and BFT multi-agent consensus for enterprise deployment environments.
 
 ## 2. Terminology
 
@@ -180,7 +180,7 @@ flowchart LR
 ## 4. Compliance Levels
 
 * **Level 1 (Basic, Audit-Only Profile):** Pillars 1 and 4 REQUIRED. This profile records and verifies decisions but does not evaluate policy (Pillar 2); it MUST be labelled Audit-Only so the absence of governance is explicit rather than implied. Suitable for internal tooling.
-* **Level 2 (Standard):** All 5 Pillars REQUIRED. Suitable for regulated industries.
+* **Level 2 (Full):** All 5 Pillars REQUIRED. Suitable for regulated industries.
 * **Level 3 (Enterprise):** All 5 Pillars + HSM key storage, SOC 2 Type II, ISO 27001, and 99.99% availability SLA.
 
 ## 5. Testable Requirements
@@ -268,13 +268,13 @@ Framework Integrations: `langchain-nti`, `crewai-nti`, `autogen-nti`.
 
 1. Implement all applicable pillar requirements.
 2. Pass all testable requirements in Section 5.
-3. Submit a certification request to the NTI Foundation.
+3. Submit a conformance report and a certification request to the project's TSC (see GOVERNANCE.md).
 4. Complete a third-party audit.
 5. Receive certification valid for 12 months.
 
 ## 10. Governance
 
-The NTI-1 specification is stewarded by the NTI Foundation. Proposed changes are submitted as RFCs. Amendments require public comment and a 30-day review period. The standard MUST remain neutral and MUST NOT favor any single vendor or jurisdiction. The NTI Foundation stewards this specification but does not itself issue certifications; certification is granted by the independent third-party auditor named in Section 9, keeping stewardship and certification separate.
+The NTI-1 specification is stewarded in the open by the project's TSC (see GOVERNANCE.md). Proposed changes are submitted as RFCs. Amendments require public comment and a 30-day review period. The standard MUST remain neutral and MUST NOT favor any single vendor or jurisdiction. Stewardship and certification are separate: certification is granted by the independent third-party auditor named in Section 9, never by the stewards.
 
 ## 11. Security Considerations
 

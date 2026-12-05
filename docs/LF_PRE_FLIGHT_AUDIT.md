@@ -52,8 +52,11 @@ at that SHA.
 
 ### 2.2 Tool installs pinned
 
-CI installs that previously used floating versions now pin exact versions:
-`markdownlint-cli@0.50.0` and `requests==2.32.3`.
+CI installs that previously used floating versions now pin exact versions and
+verify hashes, which is what OpenSSF Scorecard's Pinned-Dependencies check
+requires: `markdownlint-cli@0.50.0` is installed with `npm ci` from the committed
+`package-lock.json`, and `requests==2.32.3` is installed with
+`pip install --require-hashes` from `requirements-ci.txt`.
 
 ### 2.3 Dependabot
 
@@ -91,8 +94,8 @@ specification, which remains under CSL 1.0.
   **relative** links against the local tree, not just external URLs. A renamed or
   deleted file can no longer silently break a document. The check now covers 31
   links (previously 10 external-only).
-* `README.md` now links `CONTRIBUTING.md`, `MAINTAINERS.md`, `GOVERNANCE.md`, and
-  `LFDT-LAB-PROPOSAL.md`.
+* `README.md` now links `CONTRIBUTING.md`, `MAINTAINERS.md`, `GOVERNANCE.md`,
+  `RELEASE.md`, `ADOPTERS.md`, and `LFDT-PROPOSAL.md`.
 * The conformance validator and the Markdown linter both pass locally.
 
 ## 5. Internal contradictions resolved
