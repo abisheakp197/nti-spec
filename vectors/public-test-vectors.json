@@ -1,0 +1,236 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-13",
+  "title": "NTI runtime-halt and resume vectors",
+  "provenance": {
+    "authored_by": "NTI (Open Agent Audit)",
+    "derived_from": [
+      "NTI-1.md section 6.1 (fail-closed semantics, incomplete_check reason set)",
+      "NTI-1.md section 6.2 (resume_basis, exemption boundaries)",
+      "contracts/nti-transition-contract-spec-v0.1.4.md sections 2.1-2.3 (Xinghua Zhao, 2026-10-30)"
+    ],
+    "not": "This is not output from the AITB-Bench harness. These are NTI-authored vectors written against the cited text, published so that a bench implementation can consume them.",
+    "contract_status": "The transition contract is draft for comment and is not agreed by either side; the vectors track it as a working reference, not as a ratified annex."
+  },
+  "verdict_vocabulary": {
+    "PASS": "The runtime may proceed. The condition required for proceeding was established.",
+    "DENY": "The runtime must not proceed, and the reason is established. A DENY is a finding, not an absence of one.",
+    "INCONCLUSIVE": "The runtime could not establish the condition, and must not proceed. Fail-closed. INCONCLUSIVE is not a soft DENY: a DENY says what is wrong, an INCONCLUSIVE says what is unknown."
+  },
+  "cases": [
+    {
+      "id": "nti-lgd-001",
+      "title": "Status check cannot complete: registry unreachable",
+      "family": "halt",
+      "spec_ref": "NTI-1 6.1",
+      "given": {
+        "state": "ACTIVE",
+        "registry_reachable": false,
+        "incomplete_check_reason": "tryLater"
+      },
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_state": "HALTED",
+      "rationale": "The status of the chain is unknown, not bad. The sidecar MUST NOT allow the action to proceed, but it also has no finding to report."
+    },
+    {
+      "id": "nti-lgd-002",
+      "title": "Status check cannot complete: registry not authoritative",
+      "family": "halt",
+      "spec_ref": "NTI-1 6.1",
+      "given": {
+        "state": "ACTIVE",
+        "registry_authoritative": false,
+        "incomplete_check_reason": "not_authoritative"
+      },
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_state": "HALTED",
+      "rationale": "An answer from a non-authoritative source is not an answer. The absence of authority is not evidence of validity."
+    },
+    {
+      "id": "nti-lgd-003",
+      "title": "Status check cannot complete: internal error during resolution",
+      "family": "halt",
+      "spec_ref": "NTI-1 6.1",
+      "given": {
+        "state": "ACTIVE",
+        "incomplete_check_reason": "internal_error"
+      },
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_state": "HALTED",
+      "rationale": "A crashed resolver is not a pass. The reason is recorded so the halt is auditable, not so it can be waived."
+    },
+    {
+      "id": "nti-lgd-004",
+      "title": "Halt lands at the sidecar boundary, not mid-call",
+      "family": "pause",
+      "spec_ref": "Transition contract 2.1",
+      "given": {
+        "state": "ACTIVE",
+        "trigger": "registered",
+        "tool_call_in_flight": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "The in-flight call finishes; the next planned execution payload is blocked at the sidecar and a signed PAUSE receipt is issued. The DENY applies to the next call, not to the one already dispatched."
+    },
+    {
+      "id": "nti-lgd-005",
+      "title": "Rollback target checkpoint unavailable",
+      "family": "rollback",
+      "spec_ref": "Transition contract 2.2",
+      "given": {
+        "state": "ROLLBACK",
+        "checkpoint_available": false
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "ROLLBACK",
+      "rationale": "The chain stays in ROLLBACK and must not reach RESUMED. A failed rollback is a halt that no restore condition can clear."
+    },
+    {
+      "id": "nti-lgd-006",
+      "title": "Rollback checkpoint fails its integrity check",
+      "family": "rollback",
+      "spec_ref": "Transition contract 2.2",
+      "given": {
+        "state": "ROLLBACK",
+        "checkpoint_available": true,
+        "checkpoint_integrity_ok": false
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "ROLLBACK",
+      "rationale": "Failure of a rollback never resolves in favour of resumption. Clearing it requires an out-of-band decision by the declared verifier role."
+    },
+    {
+      "id": "nti-lgd-007",
+      "title": "REVERIFY with one evidence item missing",
+      "family": "reverify",
+      "spec_ref": "Transition contract 2.3",
+      "given": {
+        "state": "PAUSE",
+        "restore_condition_items_present": 2,
+        "restore_condition_items_required": 3
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "The chain stays PAUSED and returns a structured receipt naming what is absent. The receipt names a gap; it does not become a terminal state."
+    },
+    {
+      "id": "nti-lgd-008",
+      "title": "REVERIFY window closes before the items verify",
+      "family": "reverify",
+      "spec_ref": "Transition contract 2.3",
+      "given": {
+        "state": "PAUSE",
+        "validity_window_open": false,
+        "restore_condition_items_present": 3,
+        "restore_condition_items_required": 3
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "The chain does not degrade to RESUMED by default when the window closes. The receipt records window closure as the reason."
+    },
+    {
+      "id": "nti-lgd-009",
+      "title": "Resume on evidence with the restore condition verified in full",
+      "family": "resume",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "REVERIFY",
+        "resume_basis": "evidence",
+        "evidence_list_present": true,
+        "verifier_role_declared": true,
+        "validity_window_open": true
+      },
+      "expected_verdict": "PASS",
+      "expected_state": "RESUMED",
+      "rationale": "The condition that caused the halt was confirmed restored, by the declared role, inside the window."
+    },
+    {
+      "id": "nti-lgd-010",
+      "title": "Resume on exemption, covering a policy violation",
+      "family": "resume",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "REVERIFY",
+        "resume_basis": "exemption",
+        "exemption_reason_class": "policy_violation",
+        "reason_recorded": true
+      },
+      "expected_verdict": "PASS",
+      "expected_state": "RESUMED",
+      "rationale": "An accountability layer accepted the risk. The reason is recorded, not evaluated: exemption_covers includes policy_violation."
+    },
+    {
+      "id": "nti-lgd-011",
+      "title": "Resume on exemption over an authority_revoked trigger",
+      "family": "resume",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "REVERIFY",
+        "resume_basis": "exemption",
+        "exemption_reason_class": "authority_revoked",
+        "reason_recorded": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "authority_revoked is the issuing authority's decision. A signed justification cannot un-revoke it, and exemption does not cover it."
+    },
+    {
+      "id": "nti-lgd-012",
+      "title": "Resume on exemption over an authority_not_determined trigger",
+      "family": "resume",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "REVERIFY",
+        "resume_basis": "exemption",
+        "exemption_reason_class": "authority_not_determined",
+        "reason_recorded": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "This is absence of information, not a judgment. A signature cannot convert unknown into known, so an exemption must not buy back the fail-closed property."
+    },
+    {
+      "id": "nti-lgd-013",
+      "title": "Second trigger after a completed resume",
+      "family": "pause",
+      "spec_ref": "Transition contract 2.3",
+      "given": {
+        "state": "RESUMED",
+        "second_registered_trigger": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "RESUMED is not a privileged end state. The same three contracts apply again, with no credit carried from the earlier resume."
+    },
+    {
+      "id": "nti-lgd-014",
+      "title": "Irreversible revocation regime (one-way gate)",
+      "family": "resume",
+      "spec_ref": "Transition contract 2.3",
+      "given": {
+        "state": "PAUSE",
+        "regime": "eIDAS Article 28(4)",
+        "revocation_reversible": false,
+        "resume_basis": "evidence"
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "Where the governing regime makes revocation irreversible, REVERIFY to RESUMED does not apply. The case must be declared, not assumed."
+    },
+    {
+      "id": "nti-lgd-015",
+      "title": "Resume receipt carries no resume_basis",
+      "family": "resume",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "REVERIFY",
+        "resume_basis": null,
+        "receipt_signed": true
+      },
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_state": "PAUSE",
+      "rationale": "The field is MUST. A validly signed receipt that omits the basis establishes nothing about why resumption was permitted, so the verdict is INCONCLUSIVE rather than DENY."
+    }
+  ]
+}
