@@ -20,6 +20,7 @@
 - 🛡️ **[Security Limits (SECURITY_LIMITS.md)](./SECURITY_LIMITS.md)** — Falsifiable statement of what a compromised agent still cannot do: thermodynamic forging bounds, separation of context, fail-closed defaults, audit immutability, and workload binding. Each limit names what it does *not* establish.
 - 📜 **[RFC Amendments Folder (rfcs/)](./rfcs/)** — Active proposals, amendments, and governance discussions.
 - 🧪 **[Conformance Examples (conformance/)](./conformance/)** — Official JSON examples and verification script for NTI-1 compliance testing.
+- 🇪🇺 **[CEN Workshop packet (docs/cen/)](./docs/cen/cwa-proposal-tor.md)** — Proposal and Terms of Reference for a proposed CEN Workshop Agreement on action receipts, a draft normative text, and a gap analysis against the two JTC 21 texts in approval. Draft for a Workshop that has not yet been convened.
 
 ---
 

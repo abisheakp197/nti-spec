@@ -12,6 +12,14 @@ Two things this validator must not do, both of which it used to:
 * Accept a chain on linkage alone. NTI-1 §3.4 requires completeness to be
   anchored, because every valid prefix link-verifies. `conformance/audit_anchor.json`
   carries the expected length and final head, and both are checked.
+
+Canonicalization is delegated to `jcs_strict`, which is a real RFC 8785
+implementation rather than `json.dumps(sort_keys=True)`. The difference is the
+one that makes a Python emitter and a Node verifier disagree about bytes that
+both believe they produced: UTF-16 key order, ECMAScript number formatting,
+duplicate keys, and integers beyond 2^53. Documents are parsed with
+`jcs_strict.parse_strict`, so a duplicate key is refused at parse time instead
+of silently keeping the last one.
 """
 
 import argparse
@@ -23,6 +31,8 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import jcs_strict
 
 ROOT_DIR = Path(__file__).parent.parent
 
@@ -44,8 +54,19 @@ REVOCATION_STATUSES = frozenset({"active", "suspended", "revoked", "expired"})
 
 
 def jcs(value: object) -> str:
-    """RFC 8785 canonical JSON: sorted keys, no insignificant whitespace, UTF-8."""
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    """RFC 8785 canonical JSON under the NTI strict profile.
+
+    Delegates to `jcs_strict` so that this validator, the reference implementations
+    and the shared vectors are all the same function. It used to be
+    `json.dumps(sort_keys=True, ...)`, which sorts by code point rather than UTF-16
+    code unit and formats numbers the Python way.
+    """
+    return jcs_strict.canonicalize_strict(value)
+
+
+def load_json(path: Path) -> object:
+    """Read a JSON document, refusing duplicate keys rather than keeping the last."""
+    return jcs_strict.parse_strict(path.read_text(encoding="utf-8"))
 
 
 def event_preimage(event: dict) -> str:
@@ -69,8 +90,7 @@ def parse_timestamp(value: str) -> datetime:
 
 
 def validate_identity(root: Path) -> None:
-    with open(root / "conformance" / "identity.json", "r", encoding="utf-8") as f:
-        identity = json.load(f)
+    identity = load_json(root / "conformance" / "identity.json")
     required = {"agent_id", "algorithm", "public_key_pem", "revocation_status", "created_at"}
     if not required.issubset(identity.keys()):
         raise ValueError(f"identity.json missing required keys: {required - set(identity.keys())}")
@@ -85,8 +105,7 @@ def validate_identity(root: Path) -> None:
 
 
 def validate_policy(root: Path) -> None:
-    with open(root / "conformance" / "capability_policy.json", "r", encoding="utf-8") as f:
-        policy = json.load(f)
+    policy = load_json(root / "conformance" / "capability_policy.json")
     required = {"policy_id", "agent_id", "granted_capabilities"}
     if not required.issubset(policy.keys()):
         raise ValueError(
@@ -95,10 +114,8 @@ def validate_policy(root: Path) -> None:
 
 
 def validate_audit(root: Path) -> None:
-    with open(root / "conformance" / "audit_log.json", "r", encoding="utf-8") as f:
-        events = json.load(f)
-    with open(root / "conformance" / "audit_anchor.json", "r", encoding="utf-8") as f:
-        anchor = json.load(f)
+    events = load_json(root / "conformance" / "audit_log.json")
+    anchor = load_json(root / "conformance" / "audit_anchor.json")
 
     if not isinstance(events, list) or not events:
         raise ValueError("audit_log.json must contain a non-empty list of events")
@@ -162,11 +179,7 @@ def validate_conformance_examples(root: Path = ROOT_DIR) -> None:
 
 def self_test() -> None:
     """Check the preimage rule against the fixture that states it."""
-    fixture = json.loads(
-        (ROOT_DIR / "conformance" / "issue-18" / "preimage_reproducibility.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    fixture = load_json(ROOT_DIR / "conformance" / "issue-18" / "preimage_reproducibility.json")
     canonical = event_preimage(fixture["event"])
     if canonical != fixture["jcs_canonical"]:
         raise ValueError(
@@ -185,6 +198,43 @@ def self_test() -> None:
     if jcs(collision["a"]) == jcs(collision["b"]):
         raise ValueError("canonical JSON collides where the fixture says it does not")
     print("✓ Preimage rule matches conformance/issue-18/preimage_reproducibility.json.")
+    canonicalization_self_test()
+
+
+def canonicalization_self_test() -> None:
+    """Check the strict canonicalizer against the shared vectors.
+
+    `conformance/jcs_parity.py` runs the same vectors against the Node
+    implementation; this check is the Python half, kept here so the ordinary
+    validator run cannot pass with a canonicalizer that has drifted.
+    """
+    vectors = load_json(ROOT_DIR / "conformance" / "jcs-vectors" / "canonicalization-vectors.json")
+
+    for case in vectors["canonicalize"]:
+        strict = case.get("profile") != "jcs"
+        produced = jcs_strict.canonicalize(jcs_strict.parse_strict(case["input"]), strict=strict)
+        if produced != case["expected"]:
+            raise ValueError(
+                f"canonicalization vector {case['id']}: produced {produced!r}, "
+                f"expected {case['expected']!r}"
+            )
+
+    for case in vectors["reject"]:
+        try:
+            jcs_strict.canonicalize_strict(jcs_strict.parse_strict(case["input"]))
+        except jcs_strict.CanonicalizationError as err:
+            if err.reason != case["reason"]:
+                raise ValueError(
+                    f"canonicalization vector {case['id']}: refused for {err.reason!r}, "
+                    f"vectors say {case['reason']!r}"
+                ) from err
+        else:
+            raise ValueError(f"canonicalization vector {case['id']}: accepted, must be refused")
+
+    print(
+        f"✓ Canonicalization: {len(vectors['canonicalize'])} canonical forms and "
+        f"{len(vectors['reject'])} refusals match the shared vectors."
+    )
 
 
 IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.MULTILINE)
