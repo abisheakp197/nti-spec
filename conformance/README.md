@@ -10,6 +10,10 @@ This directory contains official NTI-1 conformance JSON examples and the python 
 - `audit_anchor.json` — The completeness anchor for that trail: expected length, genesis parent and final head.
 - `validate.py` — Automated validator that checks the examples, the completeness anchor, and executes Python code blocks across the specification.
 - `mutation_matrix.py` — Seventeen changes to the examples, each run against the validator, with the outcome NTI-1 requires.
+- `jcs_strict.py` — Strict RFC 8785 canonicalizer for signed payloads: UTF-16 key order, ECMAScript number formatting, duplicate-key refusal, safe-integer rule, frozen timestamp/digest/decimal fields.
+- `jcs-vectors/canonicalization-vectors.json` — The shared test set both implementations are checked against.
+- `jcs-vectors/canonicalize.mjs` — Reference implementation of the same profile in ECMAScript.
+- `jcs_parity.py` — Runs the vectors through both implementations and fails on any difference.
 
 ## What the validator checks, and what it does not
 
@@ -41,6 +45,56 @@ Signatures are not checked here. The examples are JSON structure, and the
 signature over an event is the runtime's work (`ube-foundation`); the validator's
 job is to show the shape a conforming record has and that a chain cannot be
 quietly edited, truncated or reordered.
+
+## Canonicalization
+
+A signature is over bytes, and two implementations that serialize the same
+document differently produce two signatures that each verify only on their own
+side. `json.dumps(sort_keys=True)` and `JSON.stringify` disagree in five ways
+that matter here:
+
+| Difference | Python | ECMAScript | Rule |
+| --- | --- | --- | --- |
+| Key order | code point | UTF-16 code unit | UTF-16 code unit |
+| `1.0` | `1.0` | `1` | `1` |
+| `1e-7` | `1e-07` | `1e-7` | `1e-7` |
+| Duplicate keys | last wins | last wins | refused at parse time |
+| `9007199254740993` | exact | `9007199254740992` | refused above 2^53-1 |
+
+`jcs_strict.py` is the Python implementation, `jcs-vectors/canonicalize.mjs` is
+the ECMAScript one, and both are checked against the same expected strings:
+
+```python
+import jcs_strict
+
+assert jcs_strict.canonicalize_strict({"b": 1, "a": [True, None]}) == '{"a":[true,null],"b":1}'
+assert jcs_strict.canonicalize(1e-7) == "1e-7"
+assert jcs_strict.canonicalize(1.0) == "1"
+
+try:
+    jcs_strict.canonicalize_strict(jcs_strict.parse_strict('{"a":1,"a":2}'))
+except jcs_strict.CanonicalizationError as err:
+    assert err.reason == "duplicate-key", err.reason
+else:
+    raise AssertionError("duplicate keys must be refused at parse time")
+
+try:
+    jcs_strict.canonicalize_strict(jcs_strict.parse_strict("9007199254740993"))
+except jcs_strict.CanonicalizationError as err:
+    assert err.reason == "unsafe-integer", err.reason
+else:
+    raise AssertionError("integers above 2^53-1 must be refused")
+
+jcs_strict.check_timestamp("2026-12-07T09:00:00Z", "recorded_at")
+jcs_strict.check_digest("sha256:" + "0" * 64, "merkle_root")
+jcs_strict.check_decimal("2500.50", "max_amount_per_action")
+print("strict canonicalization rules hold")
+```
+
+The full set, including the cases that must be refused, is in
+`jcs-vectors/canonicalization-vectors.json`. `jcs_parity.py` runs it through
+both implementations and compares them case by case; a missing Node runtime is
+reported as a skip, not as a pass.
 
 ## Execution
 

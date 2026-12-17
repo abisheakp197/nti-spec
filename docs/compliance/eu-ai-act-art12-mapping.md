@@ -23,7 +23,7 @@ procedure, or any obligation of the provider or deployer.
 ## 2. Mapping
 
 | Obligation | What the law requires (paraphrase) | NTI artefact | How a third party checks it | Limit |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Art. 12(1)** | Technically allow automatic recording of events over the lifetime | `/4` receipt per evaluated action: `receipt_id`, `attempt_id`, `signer_id` | Signature verifies under ML-DSA-87; `merkle_root` recomputes | Proves recording occurred for actions that produced receipts; does not prove the emitter recorded every action |
 | **Art. 12(2)(a)** | Identify situations that may present a risk (Art. 79(1)) or precede a substantial modification | `decision` object plus `receiver_observation.reason_code` | Decision and reason sit inside the signed payload | Risk classification itself belongs to the provider's Art. 9 system |
 | **Art. 12(2)(b)** | Facilitate post-market monitoring (Art. 72) | `observed_through` window and `submission_sealed` | Verifier establishes whether the window is closed | NTI does not operate a monitoring process |
@@ -48,7 +48,7 @@ procedure, or any obligation of the provider or deployer.
 ## 3. What this proves / what it does not prove
 
 | Proves | Does NOT prove |
-|---|---|
+| --- | --- |
 | The receipt was signed by the principal named in `signer_id`, and the signature verifies under ML-DSA-87 (FIPS 204) | Legal conformity with the AI Act, or any presumption of conformity under Art. 40 |
 | The audited record set matches the committed `merkle_root`, with leaf/node domain separation | That a human exercised oversight (Art. 14) — only that a decision was recorded and bound |
 | The observation window is closed and sealed, or the verifier says `INCONCLUSIVE` | That every action was logged — emitter completeness is an implementation property |
@@ -61,18 +61,18 @@ procedure, or any obligation of the provider or deployer.
 Every link below was fetched and checked while writing this document.
 
 1. **IETF WIMSE PR #2** — NTI receipt schema for Section 7 harness alignment; open, head `6493a01`.
-   https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/2
+   <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/2>
 2. **AMEP interop mapping** — commit `430b945` in `stafordtituss/amep`:
    "interop/nti: Neutral Trust Infrastructure's four exchange receipts as AMEP evidence".
-   https://github.com/stafordtituss/amep/commit/430b945
+   <https://github.com/stafordtituss/amep/commit/430b945>
 3. **Agentic Datacenter GREEN Agentic Seal, 2026-W50** — NTI TrustEngine, registration #89:
    6/6 weekly scenario runs passed; generator 2, beacon round 34599412, declared check: mandates.
-   https://github.com/agentic-datacenter/agentic-datacenter/blob/weekly-registry/seals/nti/2026-W50.json
+   <https://github.com/agentic-datacenter/agentic-datacenter/blob/weekly-registry/seals/nti/2026-W50.json>
    The issuing project states that a seal is a weekly benchmark result and is *not* certification
    or independent reproduction (issue #267).
 4. **PyPI `ube-foundation==0.5.1`** — wheels and sdist published; the release carries
    `SHA256SUMS.sigstore.json`; release digests match the PyPI digests.
-   https://pypi.org/project/ube-foundation/0.5.1/
+   <https://pypi.org/project/ube-foundation/0.5.1/>
 5. **NTI runtime-halt and resume vectors** — `vectors/public-test-vectors.json`, NTI-authored,
    derived from NTI-1 §6.1–6.2 and the transition-contract spec (Xinghua Zhao, 2026-10-30).
    The file states it is not AITB-Bench output.
