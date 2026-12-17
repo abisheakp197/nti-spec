@@ -20,7 +20,7 @@ they produced:
 
 A verifier that accepts any of these is not checking the same document the
 signer signed. This module is the single implementation both sides are meant to
-share, and `conformance/jcs-vectors/canonicalization-vectors.json` is the shared
+share, and `vectors/canonicalization-vectors.json` is the shared
 test set that says what "the same document" means.
 
 Two profiles

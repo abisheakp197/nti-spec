@@ -24,7 +24,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VECTORS = ROOT / "jcs-vectors" / "canonicalization-vectors.json"
+VECTORS_CANDIDATES = [ROOT.parent / "vectors" / "canonicalization-vectors.json",
+                     ROOT / "jcs-vectors" / "canonicalization-vectors.json"]
+VECTORS = next((p for p in VECTORS_CANDIDATES if p.exists()), VECTORS_CANDIDATES[0])
 NODE_IMPL = ROOT / "jcs-vectors" / "canonicalize.mjs"
 
 sys.path.insert(0, str(ROOT))

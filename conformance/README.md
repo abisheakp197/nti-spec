@@ -11,7 +11,7 @@ This directory contains official NTI-1 conformance JSON examples and the python 
 - `validate.py` — Automated validator that checks the examples, the completeness anchor, and executes Python code blocks across the specification.
 - `mutation_matrix.py` — Seventeen changes to the examples, each run against the validator, with the outcome NTI-1 requires.
 - `jcs_strict.py` — Strict RFC 8785 canonicalizer for signed payloads: UTF-16 key order, ECMAScript number formatting, duplicate-key refusal, safe-integer rule, frozen timestamp/digest/decimal fields.
-- `jcs-vectors/canonicalization-vectors.json` — The shared test set both implementations are checked against.
+- `../vectors/canonicalization-vectors.json` — The shared test set both implementations are checked against.
 - `jcs-vectors/canonicalize.mjs` — Reference implementation of the same profile in ECMAScript.
 - `jcs_parity.py` — Runs the vectors through both implementations and fails on any difference.
 
@@ -92,7 +92,7 @@ print("strict canonicalization rules hold")
 ```
 
 The full set, including the cases that must be refused, is in
-`jcs-vectors/canonicalization-vectors.json`. `jcs_parity.py` runs it through
+`vectors/canonicalization-vectors.json`. `jcs_parity.py` runs it through
 both implementations and compares them case by case; a missing Node runtime is
 reported as a skip, not as a pass.
 

@@ -47,6 +47,9 @@ jobs:
       - name: Check canonicalization parity between the Python and Node implementations
         run: python3 conformance/jcs_parity.py
 
+      - name: Validate the published vector files
+        run: python3 vectors/validate_vectors.py
+
       - name: Run the validator mutation matrix
         run: python3 conformance/mutation_matrix.py
 
