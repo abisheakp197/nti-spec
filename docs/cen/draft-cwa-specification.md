@@ -269,14 +269,15 @@ declared profile defines them.
 | `actor` | string | the agent identifier that requested the action |
 | `signer_id` | string | the party that signed; shall identify an operator, not an agent instance |
 | `decision` | string | shall be `Allow` or `Deny` |
-| `arrivals` | integer | non-negative count, within the safe integer range of 10.4 |
-| `observed_through` | timestamp | the instant the observation window closed |
-| `submission_sealed` | boolean | whether the window is closed and will not be extended |
-| `recorded_at` | timestamp | when the signer recorded the receipt |
+| `issued_at` | timestamp | when the signer issued the receipt; required, and read rather than defaulted when leaf 4 is derived (7.2) |
 | `merkle_root` | digest | as derived in Clause 7 |
-| `log_id` | string | identifier of the log or ledger the root is anchored in, or `null` if unanchored |
 | `algorithm` | string | shall be `ML-DSA-87` |
 | `signature` | string | as defined in 10.9 |
+
+The arrival count, the observation window and the anchor are carried **inside**
+`receiver_observation` (6.5), not in the envelope. Placement is not cosmetic:
+leaf 3 commits to that object, so a field moved out of it leaves the commitment
+while still appearing in the receipt.
 
 A verifier shall refuse a receipt whose `format` it does not implement, and
 shall not fall back to another format's rules. A verifier shall refuse a receipt
@@ -315,13 +316,29 @@ The observation object is named `receiver_observation` under the
 | `reason_code` | string | shall be a value from the closed set the profile defines, including `active`, `revoked`, `unknown` and `not_attempted` |
 | `source_id` | string or `null` | the vantage point that produced the answer; `null` when no answer was obtained |
 | `response_digest` | digest or `null` | digest of the canonical response, in frozen form; `null` when there was no response |
+| `receipt_id` | string | the receipt this observation belongs to; inside leaf 3, so lifting the observation onto another receipt breaks the root |
+| `attempt_id` | string | the receiver's identifier for this submission attempt; distinct per retry even when the token is shared |
+| `log_id` | string or `null` | the append-only log the observation came from, so two observations can be compared as a sequence |
+| `recorded_at` | timestamp | when the signer recorded the observation |
+| `observed_through` | timestamp | the instant the observation window closed |
+| `arrivals` | integer | non-negative count, within the safe integer range of 10.4 |
+| `submission_sealed` | boolean | whether the window is closed and will not be extended |
+| `revoked_at` | timestamp or `null` | the instant a revocation took effect, if the authority reported one (6.6) |
 
-### 6.6 Authority leaf
+### 6.6 Authority state
+
+Authority state is **not** a leaf of its own. It is carried inside
+`receiver_observation`, so leaf 3 commits to it: `source_id` names the authority
+consulted, and `revoked_at` records when a revocation took effect.
 
 | Field | Type | Requirement |
 | --- | --- | --- |
 | `source_id` | string or `null` | the authority consulted for revocation status, or `null` when the policy constant was the sole authority |
 | `revoked_at` | timestamp or `null` | the instant the revocation took effect, if the authority reported one |
+
+A separate authority leaf was considered and rejected. It would let an
+implementation omit the field from the observation while still committing to it
+elsewhere, and the omission is exactly what a reader needs to see.
 
 `revoked_at` is **not** the instant the check ran. That instant is `recorded_at`.
 The two are different facts and both are required for retroactive adjudication:
@@ -369,30 +386,31 @@ verifies only the root has verified nothing about who produced it.
 
 ### 7.2 Leaf derivation
 
-Four leaves are derived, in this fixed order and with these fixed names:
+Four leaves are derived, in this fixed order:
 
-1. `action`
-2. `decision`
-3. `observation`
-4. `authority`
+| Leaf | Payload |
+| --- | --- |
+| 1 | the `action` object (6.3) |
+| 2 | `{"decision": decision}` |
+| 3 | the `receiver_observation` object (6.5) |
+| 4 | `{"receipt_id": receipt_id, "issued_at": issued_at}` |
 
-Each leaf is:
+Each leaf is a two-step hash:
 
 ```text
-L(name, payload) = H( "nti-s5-leaf-v1:" ‖ name ‖ 0x00 ‖ UTF8( JCS_strict(payload) ) )
+inner(payload) = H( UTF8( JCS_strict(payload) ) )
+L(payload)     = H( "nti-s5-leaf-v1:" ‖ inner(payload) )
 ```
 
-where `name` is the ASCII leaf name, `0x00` is a single zero byte, and
-`JCS_strict` is the canonicalization of Clause 10.
+The first step hashes the canonical bytes of the payload. The second applies the
+leaf domain prefix to the raw 32-byte digest, so that a digest of a payload
+cannot be confused with a digest of two child digests.
 
-The leaf name is inside the preimage. This binds a leaf to its position, so that
-a party cannot present the observation leaf as the authority leaf and obtain a
-root that a verifier accepts. The `0x00` separator makes the name and the
-payload unambiguous: without it, a leaf named `act` with payload `ion{...}`
-would collide with a leaf named `action` with payload `{...}`.
-
-The payload of each leaf is the corresponding object from Clause 6, except the
-decision leaf, whose payload is the JSON string value of `decision`.
+Leaves are bound to their position by the fixed order and by the distinct shape
+of each payload, not by a name inside the preimage. Leaf 4 reads `issued_at`
+from the envelope rather than defaulting it: `receipt.get("issued_at")` makes an
+absent field and an explicit `null` produce the same leaf, which lets two
+different documents share one commitment.
 
 ### 7.3 Node derivation
 
@@ -414,15 +432,15 @@ The tree has a fixed shape over four leaves. No promotion rule is needed and no
 tree shape is negotiated:
 
 ```text
-root = N( N(L(action), L(decision)), N(L(observation), L(authority)) )
+root = N( N(L(action), L(decision)), N(L(observation), L(identity)) )
 ```
 
 `merkle_root` is `sha256:` followed by the lowercase hexadecimal encoding of
 `root`.
 
-Because the shape is fixed and the leaf names are in the preimages, the root is
-a function of the four evidence items and of nothing else. Two receipts with the
-same root have the same four items.
+Because the shape is fixed and each leaf has a distinct payload shape, the root
+is a function of the four evidence items and of nothing else. Two receipts with
+the same root have the same four items.
 
 ### 7.5 Anchoring
 
@@ -711,7 +729,6 @@ Annex B, and is executable:
 
 ```python
 import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -720,6 +737,9 @@ for base in [Path.cwd(), *Path.cwd().parents]:
         sys.path.insert(0, str(base / "conformance"))
         break
 import jcs_strict
+
+LEAF_PREFIX = b"nti-s5-leaf-v1:"
+NODE_PREFIX = b"nti-s5-node-v1:"
 
 action = {
     "operation": "invoke",
@@ -730,39 +750,38 @@ observation = {
     "reason_code": "active",
     "source_id": "policy:nti-interop",
     "response_digest": "sha256:2a7f1c9e4b8d0356a1c2e3f40516273849a5b6c7d8e9f0a1b2c3d4e5f6071829",
+    "recorded_at": "2026-12-07T09:00:00Z",
+    "observed_through": "2026-12-07T09:00:10Z",
+    "revoked_at": None,
+    "arrivals": 1,
+    "submission_sealed": True,
+    "log_id": "log-0001",
+    "attempt_id": "att-20261207-0001",
 }
-authority = {"source_id": "policy:nti-interop", "revoked_at": None}
-decision = "Allow"
+receipt_id = "6f1c0a52-2d5b-4c0e-9b2f-3f9a1b7c8d40"
+issued_at = "2026-12-07T09:00:00Z"
 
 
-def leaf(name, payload):
-    preimage = (
-        b"nti-s5-leaf-v1:"
-        + name.encode("ascii")
-        + b"\x00"
-        + jcs_strict.canonicalize_strict(payload).encode("utf-8")
-    )
-    return hashlib.sha256(preimage).digest()
+def leaf(payload):
+    inner = hashlib.sha256(jcs_strict.canonicalize_strict(payload).encode("utf-8")).digest()
+    return hashlib.sha256(LEAF_PREFIX + inner).digest()
 
 
 def node(left, right):
-    return hashlib.sha256(b"nti-s5-node-v1:" + left + right).digest()
+    return hashlib.sha256(NODE_PREFIX + left + right).digest()
 
 
-leaves = {
-    "action": leaf("action", action),
-    "decision": leaf("decision", decision),
-    "observation": leaf("observation", observation),
-    "authority": leaf("authority", authority),
-}
-root = node(
-    node(leaves["action"], leaves["decision"]),
-    node(leaves["observation"], leaves["authority"]),
-)
+leaves = [
+    leaf(action),
+    leaf({"decision": "Allow"}),
+    leaf(observation),
+    leaf({"receipt_id": receipt_id, "issued_at": issued_at}),
+]
+root = node(node(leaves[0], leaves[1]), node(leaves[2], leaves[3]))
 merkle_root = "sha256:" + root.hex()
-assert merkle_root == "sha256:85b22733a589da3766b04c44354769e40e7f3cc87414424f3ac3c551f1580d6a"
-assert len(leaves["action"]) == 32
-assert leaf("action", action) != leaf("observation", action)
+assert merkle_root == "sha256:020550d94a9ad5d9cb179b3f39e43a603a3ae337d7a8abee10d7d939799af1d2"
+assert len(leaves[0]) == 32
+assert leaf(observation) != leaf(dict(observation, arrivals=0))
 print("merkle_root", merkle_root)
 ```
 
@@ -939,7 +958,10 @@ an implementation that implies otherwise is overclaiming.
 
 ## Annex B (informative) Worked example
 
-A receipt for one allowed invocation, with the values used in 10.10.
+A receipt for one allowed invocation, with the values used in 10.10. The field
+placement is the one the `nti.wimse.interop/1` projection ships: the arrival
+count, the window, the anchor and the authority state live inside
+`receiver_observation`, and `issued_at` sits in the envelope.
 
 ```json
 {
@@ -950,6 +972,7 @@ A receipt for one allowed invocation, with the values used in 10.10.
   "actor": "agent:browser-01@org:example-lab",
   "signer_id": "org:example-lab",
   "decision": "Allow",
+  "issued_at": "2026-12-07T09:00:00Z",
   "action": {
     "operation": "invoke",
     "action_payload_sha256": "sha256:1f0c4b7a93d2e65f8a1b0c3d4e5f60718293a4b5c6d7e8f9012345678abcdef"
@@ -958,18 +981,16 @@ A receipt for one allowed invocation, with the values used in 10.10.
     "reported_mode": "policy_constant",
     "reason_code": "active",
     "source_id": "policy:nti-interop",
-    "response_digest": "sha256:2a7f1c9e4b8d0356a1c2e3f40516273849a5b6c7d8e9f0a1b2c3d4e5f6071829"
+    "response_digest": "sha256:2a7f1c9e4b8d0356a1c2e3f40516273849a5b6c7d8e9f0a1b2c3d4e5f6071829",
+    "recorded_at": "2026-12-07T09:00:00Z",
+    "observed_through": "2026-12-07T09:00:10Z",
+    "revoked_at": null,
+    "arrivals": 1,
+    "submission_sealed": true,
+    "log_id": "log-0001",
+    "attempt_id": "att-20261207-0001"
   },
-  "authority": {
-    "source_id": "policy:nti-interop",
-    "revoked_at": null
-  },
-  "arrivals": 1,
-  "observed_through": "2026-12-07T09:00:10Z",
-  "submission_sealed": true,
-  "recorded_at": "2026-12-07T09:00:00Z",
-  "merkle_root": "sha256:85b22733a589da3766b04c44354769e40e7f3cc87414424f3ac3c551f1580d6a",
-  "log_id": "log-0001",
+  "merkle_root": "sha256:020550d94a9ad5d9cb179b3f39e43a603a3ae337d7a8abee10d7d939799af1d2",
   "algorithm": "ML-DSA-87",
   "signature": "ml-dsa-87:BASE64URL_WITHOUT_PADDING"
 }
@@ -983,17 +1004,17 @@ The leaf digests for this example are:
 
 | Leaf | Digest |
 | --- | --- |
-| `action` | `29ca8abc23e9f949cd969be481f323aaeb5cbee0daf761e2ff273045cf390525` |
-| `decision` | `c1cb6a743304d83205367d6a5cff9bc77bb043a73d52ff0dfc861dd40c6a543b` |
-| `observation` | `9660b389ddad97817b927746358f1e6f5af0d690f0e7c02e274414c5c7909041` |
-| `authority` | `65b4db6e351e2fde9fc15f19f5b00ca6efc6c55a270e20c954c6644702f8983e` |
+| 1 `action` | `1863cca04faec50115796c5bfddae9e9097f6a687cd246895975dd6256c6b174` |
+| 2 `decision` | `95ca7cbf5ba95eaacd1f9c253fdba47372731c5843be7239c784b1fb7de6d7f5` |
+| 3 `observation` | `4899c99105ed015abfad25a2a3934dc8a7f74026a37c5e6234072f96d0199a92` |
+| 4 `identity` | `61afd2b073d2e16ebd0a4e889c1350e8089e85ad67cc838c070399febfd44fb1` |
 
 And the two internal nodes:
 
 | Node | Digest |
 | --- | --- |
-| `N(action, decision)` | `6051ab693c9462ee8550a214c8da16cf1140c8e5fee7d6d571acb1479ffc713f` |
-| `N(observation, authority)` | `94af73174229ba5b546bce488dce21112e5fb6b39059fa885387ede11c50b650` |
+| `N(action, decision)` | `c136b04209e56c80eaf198946b8c341b76a00027adc319cc3ee6d203d5fa80a4` |
+| `N(observation, identity)` | `d1def9e5701553baa9be9284e4ffe89a8cd57eab62309eb137f8a0bf3157a939` |
 
 ## Bibliography
 
