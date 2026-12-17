@@ -208,7 +208,7 @@ def canonicalization_self_test() -> None:
     implementation; this check is the Python half, kept here so the ordinary
     validator run cannot pass with a canonicalizer that has drifted.
     """
-    vectors = load_json(ROOT_DIR / "conformance" / "jcs-vectors" / "canonicalization-vectors.json")
+    vectors = load_json(ROOT_DIR / "vectors" / "canonicalization-vectors.json")
 
     for case in vectors["canonicalize"]:
         strict = case.get("profile") != "jcs"

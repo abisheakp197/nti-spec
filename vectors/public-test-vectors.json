@@ -17,6 +17,50 @@
     "DENY": "The runtime must not proceed, and the reason is established. A DENY is a finding, not an absence of one.",
     "INCONCLUSIVE": "The runtime could not establish the condition, and must not proceed. Fail-closed. INCONCLUSIVE is not a soft DENY: a DENY says what is wrong, an INCONCLUSIVE says what is unknown."
   },
+  "schema": {
+    "expected_verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "DENY",
+        "INCONCLUSIVE"
+      ],
+      "required": true,
+      "meaning": {
+        "PASS": "The condition required to proceed was established.",
+        "DENY": "The runtime must not proceed, and the reason is established. A finding, not an absence of one.",
+        "INCONCLUSIVE": "The condition could not be established, so the runtime must not proceed. Fail-closed."
+      },
+      "exit_codes": {
+        "PASS": 0,
+        "DENY": 1,
+        "INCONCLUSIVE": 2
+      },
+      "alias": {
+        "FAIL": "DENY"
+      },
+      "alias_note": "These are runtime-gate vectors, so the exit-1 slot is named DENY. The receipt verifier in the WIMSE interop projection answers a different question -- was arrival established -- and names the same exit-1 slot FAIL. PASS/FAIL/INCONCLUSIVE is the verifier vocabulary (exit 0/1/2); PASS/DENY/INCONCLUSIVE is the gate vocabulary (exit 0/1/2). They share exit codes and INCONCLUSIVE semantics, and they do not share the middle name, because a gate DENY and a verifier FAIL are findings about different questions."
+    },
+    "required_case_fields": [
+      "id",
+      "title",
+      "family",
+      "spec_ref",
+      "given",
+      "expected_verdict",
+      "expected_state",
+      "rationale"
+    ],
+    "families": [
+      "halt",
+      "pause",
+      "resume",
+      "reverify",
+      "rollback",
+      "retry"
+    ],
+    "checked_by": "vectors/validate_vectors.py, run in CI"
+  },
   "cases": [
     {
       "id": "nti-lgd-001",
@@ -231,6 +275,101 @@
       "expected_verdict": "INCONCLUSIVE",
       "expected_state": "PAUSE",
       "rationale": "The field is MUST. A validly signed receipt that omits the basis establishes nothing about why resumption was permitted, so the verdict is INCONCLUSIVE rather than DENY."
+    },
+    {
+      "id": "nti-lgd-016",
+      "title": "Retry after a halt reissues the attempt with a new attempt_id",
+      "family": "retry",
+      "spec_ref": "NTI-1 6.1, transition contract 2.1",
+      "given": {
+        "state": "PAUSE",
+        "halt_reason": "tryLater",
+        "prior_attempt_settled": true,
+        "retry_new_attempt_id": true,
+        "capability_token_reused": true
+      },
+      "expected_verdict": "PASS",
+      "expected_state": "RESUMED",
+      "rationale": "The registry became reachable, the halted attempt was settled before the retry, and the retry carries a new attempt_id. Reusing the capability token is normal: a token is authority, an attempt_id is an instance, and only the second one is a replay claim when reused."
+    },
+    {
+      "id": "nti-lgd-017",
+      "title": "Retry reuses the committed attempt_id",
+      "family": "retry",
+      "spec_ref": "Transition contract 2.1, WIMSE NEG-10a",
+      "given": {
+        "state": "PAUSE",
+        "halt_reason": "tryLater",
+        "prior_attempt_settled": true,
+        "retry_new_attempt_id": false,
+        "prior_attempt_committed": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "The attempt was committed before the halt, so a retry under the same attempt_id is a second execution of an action the log already records as done. A new attempt_id is what distinguishes a retry from a replay."
+    },
+    {
+      "id": "nti-lgd-018",
+      "title": "Retry shares the capability token and changes only the attempt",
+      "family": "retry",
+      "spec_ref": "Transition contract 2.1",
+      "given": {
+        "state": "PAUSE",
+        "halt_reason": "internal_error",
+        "prior_attempt_settled": true,
+        "retry_new_attempt_id": true,
+        "capability_token_reused": true,
+        "token_single_use": false
+      },
+      "expected_verdict": "PASS",
+      "expected_state": "RESUMED",
+      "rationale": "A delegable token may cover several attempts. What must be unique per execution is the attempt, not the authority that permitted it."
+    },
+    {
+      "id": "nti-lgd-019",
+      "title": "Retry while the prior attempt is still in flight",
+      "family": "retry",
+      "spec_ref": "Transition contract 2.1, WIMSE NEG-10b",
+      "given": {
+        "state": "PAUSE",
+        "halt_reason": "tryLater",
+        "prior_attempt_settled": false,
+        "retry_new_attempt_id": true
+      },
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_state": "PAUSE",
+      "rationale": "The first attempt may still land. Whether the retry duplicates it cannot be established from the side that is retrying, so the runtime must not proceed and must not record a finding either."
+    },
+    {
+      "id": "nti-lgd-020",
+      "title": "Reissue after rollback without re-verification",
+      "family": "retry",
+      "spec_ref": "NTI-1 6.2",
+      "given": {
+        "state": "ROLLBACK",
+        "rollback_completed": true,
+        "reverify_performed": false,
+        "retry_new_attempt_id": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "ROLLBACK",
+      "rationale": "A rollback restores the pre-action state, not the authority to act. Reissuing without passing through REVERIFY skips the only step that establishes the condition is restored."
+    },
+    {
+      "id": "nti-lgd-021",
+      "title": "Retry reuses the receipt_id of the halted attempt",
+      "family": "retry",
+      "spec_ref": "WIMSE interop profile, binding semantics",
+      "given": {
+        "state": "PAUSE",
+        "halt_reason": "tryLater",
+        "prior_attempt_settled": true,
+        "retry_new_attempt_id": true,
+        "retry_reuses_receipt_id": true
+      },
+      "expected_verdict": "DENY",
+      "expected_state": "PAUSE",
+      "rationale": "A receipt_id identifies one receipt. Reusing it for a second attempt lets an observation be lifted from one receipt and attached to another, which is the substitution the receipt_id field inside the observation leaf exists to prevent."
     }
   ]
 }
