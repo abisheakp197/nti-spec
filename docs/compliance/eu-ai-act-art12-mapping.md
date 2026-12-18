@@ -60,7 +60,8 @@ procedure, or any obligation of the provider or deployer.
 
 Every link below was fetched and checked while writing this document.
 
-1. **IETF WIMSE PR #2** — NTI receipt schema for Section 7 harness alignment; open, head `6493a01`.
+1. **IETF WIMSE PR #2** — NTI receipt schema for Section 7 harness alignment; merged
+   2026-12-17, head `6493a01`, merge commit `796dfd0`.
    <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/2>
 2. **AMEP interop mapping** — commit `430b945` in `stafordtituss/amep`:
    "interop/nti: Neutral Trust Infrastructure's four exchange receipts as AMEP evidence".
@@ -76,6 +77,9 @@ Every link below was fetched and checked while writing this document.
 5. **NTI runtime-halt and resume vectors** — `vectors/public-test-vectors.json`, NTI-authored,
    derived from NTI-1 §6.1–6.2 and the transition-contract spec (Xinghua Zhao, 2026-10-30).
    The file states it is not AITB-Bench output.
+6. **IETF WIMSE PR #5** — strict JCS, duplicate-key rejection, frozen forms, and the
+   offline-signature/live-authority separation; CI green at `c1fea58`.
+   <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/5>
 
 ## 5. Verifying in under two minutes
 
