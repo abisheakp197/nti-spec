@@ -1,0 +1,339 @@
+{
+  "corpus": "thaha-covered-form",
+  "corpus_version": "1",
+  "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+  "target_revision": "04",
+  "cases": [
+    {
+      "id": "CF-001",
+      "title": "All five caller-reference members covered by key selection",
+      "corpus": "thaha-covered-form",
+      "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+      "target_revision": "04",
+      "spec_refs": [
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 6",
+        "RFC 9421 Section 2.1.2",
+        "RFC 9421 Section 2.5",
+        "RFC 9421 Section 3.2"
+      ],
+      "status": "normative",
+      "preconditions": {
+        "verification_time_unix": 1795000060,
+        "scope": "HTTP Message Signature layer only: token validation, assurance, call_digest recomputation, receipt lookup, replay state and Linked Verification are assumed or out of scope",
+        "key_binding": "the test-only Ed25519 key in input.key is the authenticated caller key",
+        "opaque_members": "h and cd are opaque 32-octet test values, not a real receipt hash or call_digest",
+        "covered_form": "each known AEE-Caller-Ref member selected separately with the RFC 9421 key parameter"
+      },
+      "input": {
+        "test_only": true,
+        "algorithm": "Ed25519",
+        "key": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "Ed25519",
+          "kid": "covered-form-test-key",
+          "x": "Osk4SRaBO-IQqdQAfxA_CAL9Ut6vs8c1pMTv9_OYtrk",
+          "d_test_only": "3Cs70NnUNWrokFZS5BnoW7Zp3oi7pUGY2TuOcOlNqpc",
+          "seed_derivation": "SHA-256 of the ASCII string wimse-covered-form-v1:caller-ed25519"
+        },
+        "request": {
+          "method": "GET",
+          "authority": "svcb.example.com",
+          "path": "/orders/42",
+          "query": "?view=evidence",
+          "body": null,
+          "headers": {
+            "aee-caller-ref": "es=\"urn:example:evidence:caller\", seq=42, h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:, txn=\"txn-covered-0001\", cd=:DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:",
+            "signature-input": "sig1=(\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+            "signature": "sig1=:1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg==:"
+          }
+        },
+        "covered_components": [
+          "\"@method\"",
+          "\"@path\"",
+          "\"@query\"",
+          "\"aee-caller-ref\";key=\"es\"",
+          "\"aee-caller-ref\";key=\"seq\"",
+          "\"aee-caller-ref\";key=\"h\"",
+          "\"aee-caller-ref\";key=\"txn\"",
+          "\"aee-caller-ref\";key=\"cd\""
+        ],
+        "signature_base_signed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base_verifier_reconstructed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base64": "1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg=="
+      },
+      "mutation": null,
+      "expected": {
+        "result": "accept"
+      },
+      "notes": "Positive family 1. Member values are the strict Item serializations from the parsed Dictionary, without the Dictionary keys."
+    },
+    {
+      "id": "CF-002",
+      "title": "Same Dictionary reserialised in a different member order",
+      "corpus": "thaha-covered-form",
+      "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+      "target_revision": "04",
+      "spec_refs": [
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 6",
+        "RFC 9421 Section 2.1.2",
+        "RFC 9421 Section 2.5",
+        "RFC 9421 Section 3.2"
+      ],
+      "status": "normative",
+      "preconditions": {
+        "verification_time_unix": 1795000060,
+        "scope": "HTTP Message Signature layer only: token validation, assurance, call_digest recomputation, receipt lookup, replay state and Linked Verification are assumed or out of scope",
+        "key_binding": "the test-only Ed25519 key in input.key is the authenticated caller key",
+        "opaque_members": "h and cd are opaque 32-octet test values, not a real receipt hash or call_digest",
+        "covered_form": "each known AEE-Caller-Ref member selected separately with the RFC 9421 key parameter"
+      },
+      "input": {
+        "test_only": true,
+        "algorithm": "Ed25519",
+        "key": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "Ed25519",
+          "kid": "covered-form-test-key",
+          "x": "Osk4SRaBO-IQqdQAfxA_CAL9Ut6vs8c1pMTv9_OYtrk",
+          "d_test_only": "3Cs70NnUNWrokFZS5BnoW7Zp3oi7pUGY2TuOcOlNqpc",
+          "seed_derivation": "SHA-256 of the ASCII string wimse-covered-form-v1:caller-ed25519"
+        },
+        "request": {
+          "method": "GET",
+          "authority": "svcb.example.com",
+          "path": "/orders/42",
+          "query": "?view=evidence",
+          "body": null,
+          "headers": {
+            "aee-caller-ref": "cd=:DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:,   txn=\"txn-covered-0001\",   h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:,   seq=42,   es=\"urn:example:evidence:caller\"",
+            "signature-input": "sig1=(\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+            "signature": "sig1=:1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg==:"
+          }
+        },
+        "covered_components": [
+          "\"@method\"",
+          "\"@path\"",
+          "\"@query\"",
+          "\"aee-caller-ref\";key=\"es\"",
+          "\"aee-caller-ref\";key=\"seq\"",
+          "\"aee-caller-ref\";key=\"h\"",
+          "\"aee-caller-ref\";key=\"txn\"",
+          "\"aee-caller-ref\";key=\"cd\""
+        ],
+        "signature_base_signed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base_verifier_reconstructed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base64": "1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg=="
+      },
+      "mutation": null,
+      "expected": {
+        "result": "accept"
+      },
+      "notes": "Positive family 2. Identical signature and base to CF-001: RFC 9421 Section 2.1.2 key selection reads the parsed Dictionary and allows parameterized keys in any order, so wire order and optional whitespace do not enter the base. This result must not be read as a claim about whole-field ;sf coverage, whose Dictionary serialization retains member order."
+    },
+    {
+      "id": "CF-003",
+      "title": "Covered seq member altered after signing",
+      "corpus": "thaha-covered-form",
+      "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+      "target_revision": "04",
+      "spec_refs": [
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 6",
+        "RFC 9421 Section 2.1.2",
+        "RFC 9421 Section 2.5",
+        "RFC 9421 Section 3.2"
+      ],
+      "status": "normative",
+      "preconditions": {
+        "verification_time_unix": 1795000060,
+        "scope": "HTTP Message Signature layer only: token validation, assurance, call_digest recomputation, receipt lookup, replay state and Linked Verification are assumed or out of scope",
+        "key_binding": "the test-only Ed25519 key in input.key is the authenticated caller key",
+        "opaque_members": "h and cd are opaque 32-octet test values, not a real receipt hash or call_digest",
+        "covered_form": "each known AEE-Caller-Ref member selected separately with the RFC 9421 key parameter"
+      },
+      "input": {
+        "test_only": true,
+        "algorithm": "Ed25519",
+        "key": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "Ed25519",
+          "kid": "covered-form-test-key",
+          "x": "Osk4SRaBO-IQqdQAfxA_CAL9Ut6vs8c1pMTv9_OYtrk",
+          "d_test_only": "3Cs70NnUNWrokFZS5BnoW7Zp3oi7pUGY2TuOcOlNqpc",
+          "seed_derivation": "SHA-256 of the ASCII string wimse-covered-form-v1:caller-ed25519"
+        },
+        "request": {
+          "method": "GET",
+          "authority": "svcb.example.com",
+          "path": "/orders/42",
+          "query": "?view=evidence",
+          "body": null,
+          "headers": {
+            "aee-caller-ref": "es=\"urn:example:evidence:caller\", seq=43, h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:, txn=\"txn-covered-0001\", cd=:DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:",
+            "signature-input": "sig1=(\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+            "signature": "sig1=:1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg==:"
+          }
+        },
+        "covered_components": [
+          "\"@method\"",
+          "\"@path\"",
+          "\"@query\"",
+          "\"aee-caller-ref\";key=\"es\"",
+          "\"aee-caller-ref\";key=\"seq\"",
+          "\"aee-caller-ref\";key=\"h\"",
+          "\"aee-caller-ref\";key=\"txn\"",
+          "\"aee-caller-ref\";key=\"cd\""
+        ],
+        "signature_base_signed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base_verifier_reconstructed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 43\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base64": "1clDFoVM/xWqmeOV94iRMR/Pmf4kv/oJREQCjslk82TSfm4ynZo6WWIqQSvd1ONQyw7HvG1DMno33qH4mDoFBg=="
+      },
+      "mutation": {
+        "name": "seq-altered-after-signing",
+        "description": "seq changes from 42 to 43 after signing; the Signature value and every other component are unchanged."
+      },
+      "expected": {
+        "result": "reject",
+        "stage": "signature",
+        "reason_code": "signature_invalid"
+      },
+      "notes": "Negative family 1. The verifier reconstructs seq=43 from the parsed Dictionary, so the CF-001 signature no longer verifies."
+    },
+    {
+      "id": "CF-004",
+      "title": "Caller reference present but absent from the covered components",
+      "corpus": "thaha-covered-form",
+      "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+      "target_revision": "04",
+      "spec_refs": [
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 5",
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 6",
+        "RFC 9421 Section 3.2.1",
+        "RFC 9421 Section 7.2.1"
+      ],
+      "status": "tentative",
+      "preconditions": {
+        "verification_time_unix": 1795000060,
+        "scope": "HTTP Message Signature layer only: token validation, assurance, call_digest recomputation, receipt lookup, replay state and Linked Verification are assumed or out of scope",
+        "key_binding": "the test-only Ed25519 key in input.key is the authenticated caller key",
+        "opaque_members": "h and cd are opaque 32-octet test values, not a real receipt hash or call_digest",
+        "covered_form": "each known AEE-Caller-Ref member selected separately with the RFC 9421 key parameter"
+      },
+      "input": {
+        "test_only": true,
+        "algorithm": "Ed25519",
+        "key": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "Ed25519",
+          "kid": "covered-form-test-key",
+          "x": "Osk4SRaBO-IQqdQAfxA_CAL9Ut6vs8c1pMTv9_OYtrk",
+          "d_test_only": "3Cs70NnUNWrokFZS5BnoW7Zp3oi7pUGY2TuOcOlNqpc",
+          "seed_derivation": "SHA-256 of the ASCII string wimse-covered-form-v1:caller-ed25519"
+        },
+        "request": {
+          "method": "GET",
+          "authority": "svcb.example.com",
+          "path": "/orders/42",
+          "query": "?view=evidence",
+          "body": null,
+          "headers": {
+            "aee-caller-ref": "es=\"urn:example:evidence:caller\", seq=42, h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:, txn=\"txn-covered-0001\", cd=:DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:",
+            "signature-input": "sig1=(\"@method\" \"@path\" \"@query\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+            "signature": "sig1=:1oaY4oF/WJYDbOn45QdLmrwtYFf1Q8K5G0Q62+DHTWxP3sIp04bxejkTJkr+DeFoeW69gP/panjnvbQAF/T9Aw==:"
+          }
+        },
+        "covered_components": [
+          "\"@method\"",
+          "\"@path\"",
+          "\"@query\""
+        ],
+        "signature_base_signed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"@signature-params\": (\"@method\" \"@path\" \"@query\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base_verifier_reconstructed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"@signature-params\": (\"@method\" \"@path\" \"@query\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base64": "1oaY4oF/WJYDbOn45QdLmrwtYFf1Q8K5G0Q62+DHTWxP3sIp04bxejkTJkr+DeFoeW69gP/panjnvbQAF/T9Aw=="
+      },
+      "mutation": {
+        "name": "caller-ref-uncovered",
+        "description": "AEE-Caller-Ref is sent unchanged, but no aee-caller-ref component identifier appears in Signature-Input; the signature over the remaining components is cryptographically valid."
+      },
+      "expected": {
+        "result": "reject",
+        "stage": "coverage",
+        "reason_code": "caller_ref_not_covered"
+      },
+      "notes": "Negative family 2, tentative by design. The signature itself verifies; only a coverage requirement can reject this message.",
+      "tentative_reason": "The -04 text defines the field (Section 6) and admission (Section 5) but does not yet require a signed request to cover it. The authors accepted that point for the next revision; what remains to resolve is the exact rule: MUST or SHOULD, all present known members by key selection versus the whole field, treatment of unknown members (which Section 6 says are ignored), and whether an absent optional cd changes the required set. Until that text lands this case records the proposed profile, not a -04 conformance failure."
+    },
+    {
+      "id": "CF-005",
+      "title": "Signer includes the Dictionary key in a key-selected value",
+      "corpus": "thaha-covered-form",
+      "target_draft": "draft-thaha-wimse-agent-evidence-binding",
+      "target_revision": "04",
+      "spec_refs": [
+        "draft-thaha-wimse-agent-evidence-binding-04 Section 6",
+        "RFC 9421 Section 2.1.2",
+        "RFC 9421 Section 2.5",
+        "RFC 9421 Section 3.2"
+      ],
+      "status": "normative",
+      "preconditions": {
+        "verification_time_unix": 1795000060,
+        "scope": "HTTP Message Signature layer only: token validation, assurance, call_digest recomputation, receipt lookup, replay state and Linked Verification are assumed or out of scope",
+        "key_binding": "the test-only Ed25519 key in input.key is the authenticated caller key",
+        "opaque_members": "h and cd are opaque 32-octet test values, not a real receipt hash or call_digest",
+        "covered_form": "each known AEE-Caller-Ref member selected separately with the RFC 9421 key parameter"
+      },
+      "input": {
+        "test_only": true,
+        "algorithm": "Ed25519",
+        "key": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "Ed25519",
+          "kid": "covered-form-test-key",
+          "x": "Osk4SRaBO-IQqdQAfxA_CAL9Ut6vs8c1pMTv9_OYtrk",
+          "d_test_only": "3Cs70NnUNWrokFZS5BnoW7Zp3oi7pUGY2TuOcOlNqpc",
+          "seed_derivation": "SHA-256 of the ASCII string wimse-covered-form-v1:caller-ed25519"
+        },
+        "request": {
+          "method": "GET",
+          "authority": "svcb.example.com",
+          "path": "/orders/42",
+          "query": "?view=evidence",
+          "body": null,
+          "headers": {
+            "aee-caller-ref": "es=\"urn:example:evidence:caller\", seq=42, h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:, txn=\"txn-covered-0001\", cd=:DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:",
+            "signature-input": "sig1=(\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+            "signature": "sig1=:5jy1Y8yqIDU71HwVumfjCsxJt3a078iZurH1FRpEYYoLa3ksMMCPiPEJ/KHP4vKXFMJqkGKZG1NV4SIbJLnxBA==:"
+          }
+        },
+        "covered_components": [
+          "\"@method\"",
+          "\"@path\"",
+          "\"@query\"",
+          "\"aee-caller-ref\";key=\"es\"",
+          "\"aee-caller-ref\";key=\"seq\"",
+          "\"aee-caller-ref\";key=\"h\"",
+          "\"aee-caller-ref\";key=\"txn\"",
+          "\"aee-caller-ref\";key=\"cd\""
+        ],
+        "signature_base_signed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": h=:fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base_verifier_reconstructed": "\"@method\": GET\n\"@path\": /orders/42\n\"@query\": ?view=evidence\n\"aee-caller-ref\";key=\"es\": \"urn:example:evidence:caller\"\n\"aee-caller-ref\";key=\"seq\": 42\n\"aee-caller-ref\";key=\"h\": :fhDKD2Axqpovw85kdKFKcm6t+7Gl+uiZmmLkFGrp4Ic=:\n\"aee-caller-ref\";key=\"txn\": \"txn-covered-0001\"\n\"aee-caller-ref\";key=\"cd\": :DDTP8r5dmHZH7NjA9wgrF+sYCapl+NnTfp8DKwpI6aQ=:\n\"@signature-params\": (\"@method\" \"@path\" \"@query\" \"aee-caller-ref\";key=\"es\" \"aee-caller-ref\";key=\"seq\" \"aee-caller-ref\";key=\"h\" \"aee-caller-ref\";key=\"txn\" \"aee-caller-ref\";key=\"cd\");created=1795000000;expires=1795000300;nonce=\"cf0102030405060708090a0b0c0d0e0f\";tag=\"wimse-workload-to-workload\";wimse-aud=\"wimse://svcb.example.com/orders\"",
+        "signature_base64": "5jy1Y8yqIDU71HwVumfjCsxJt3a078iZurH1FRpEYYoLa3ksMMCPiPEJ/KHP4vKXFMJqkGKZG1NV4SIbJLnxBA=="
+      },
+      "mutation": {
+        "name": "dictionary-key-in-component-value",
+        "description": "The signer computed the h component as the byte-level Dictionary entry h=:...: instead of the member Item :...:; the wire field and all other components are unchanged."
+      },
+      "expected": {
+        "result": "reject",
+        "stage": "signature",
+        "reason_code": "canonicalization_mismatch"
+      },
+      "notes": "Negative family 3. RFC 9421 Section 2.1.2 canonicalizes the member_value and its parameters, not including the Dictionary key itself. A signer that copies the wire entry and a verifier that reconstructs the parsed Item disagree with no malformed field anywhere: the silent representation-divergence class."
+    }
+  ]
+}
