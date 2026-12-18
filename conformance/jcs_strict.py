@@ -34,7 +34,7 @@ binary float and formatting it one way in Python and another in Node is how a
 receipt stops verifying after a language upgrade. Amounts are decimal strings;
 counts are safe integers.
 
-Normative text: `docs/cen/draft-cwa-specification.md` Clause 10.
+Normative text: `NTI-1.md` §3.4, canonicalization rules.
 """
 
 from __future__ import annotations

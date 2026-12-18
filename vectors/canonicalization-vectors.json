@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "profile": "NTI-Strict-JCS/1",
-  "normative_reference": "docs/cen/draft-cwa-specification.md Clause 10",
+  "normative_reference": "NTI-1.md section 3.4, canonicalization rules",
   "description": "The shared test set for NTI signed-payload canonicalization. Both conformance/jcs_strict.py and conformance/jcs-vectors/canonicalize.mjs are checked against the same expected strings, so agreement is a test result rather than a claim. Cases with a 'why' are the ones where a lenient Python or Node JSON path produces a different byte string for the same document. Cases carrying \"profile\": \"jcs\" exercise pure RFC 8785 number formatting; every other case uses the strict profile that signed payloads use.",
   "canonicalize": [
     {

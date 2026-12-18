@@ -20,7 +20,6 @@
 - 🛡️ **[Security Limits (SECURITY_LIMITS.md)](./SECURITY_LIMITS.md)** — Falsifiable statement of what a compromised agent still cannot do: thermodynamic forging bounds, separation of context, fail-closed defaults, audit immutability, and workload binding. Each limit names what it does *not* establish.
 - 📜 **[RFC Amendments Folder (rfcs/)](./rfcs/)** — Active proposals, amendments, and governance discussions.
 - 🧪 **[Conformance Examples (conformance/)](./conformance/)** — Official JSON examples and verification script for NTI-1 compliance testing.
-- 🇪🇺 **[CEN Workshop packet (docs/cen/)](./docs/cen/cwa-proposal-tor.md)** — Proposal and Terms of Reference for a proposed CEN Workshop Agreement on action receipts, a draft normative text, and a gap analysis against the two JTC 21 texts in approval. Draft for a Workshop that has not yet been convened.
 - 🌐 **[Interoperability contributions (docs/interop/)](./docs/interop/w3c-cg-contribution-nti-receipts.md)** — A one-page contribution to the W3C AI Agent Protocol Community Group and an IETF Internet-Draft outline for execution-provenance receipts. Both are drafts for discussion; neither has been submitted, and no endorsement is claimed.
 - ⚓ **[Neutral clearing anchor (docs/interop/clearing-anchor-extension.md)](./docs/interop/clearing-anchor-extension.md)** — A draft revision (`nti.wimse.interop/3`) that binds a redemption to an append-only log and to a single-use clearing position. Covers the sixth Merkle slot, the `anchor_verdict` and `clearing_verdict` layers, exact field bindings, the checkpoint statement and inclusion-proof rules, and the verdict table. Draft for review; not submitted to any body, and no endorsement is claimed.
 
@@ -162,7 +161,7 @@ graph TD
 
     SPEC -->|Defines Rules & Requirements| LAYERS
     LAYERS -->|Enforces Specifications Across| LEVELS
-    LEVELS -->|Mandates Compliance For| IMPL
+    LEVELS -->|Requires Compliance From| IMPL
     IMPL -->|Generates Artifacts & Logs| VAL_SCRIPT
     CONF_TESTS -->|Provides Validation Suites| VAL_SCRIPT
     VAL_SCRIPT -->|Verifies Compliance| CERT
