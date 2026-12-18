@@ -128,7 +128,8 @@ so it reports `revoked_at` as an observation and does not adjudicate it.
 
 Links verified while writing this contribution:
 
-- WIMSE PR #2, merged (`nti-wimse-receipts-v1`, head `6493a01`):
+- WIMSE PR #2, merged (`nti-wimse-receipts-v1`, head `6493a01`, merge commit
+  `796dfd0`):
   <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/2>
 - WIMSE PR #5, strict canonicalization and authority separation, CI green at
   `c1fea58`: <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/5>

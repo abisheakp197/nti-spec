@@ -330,7 +330,8 @@ format has stabilised.
 ### 13.2 Informative
 
 - `draft-ezell-wimse-delegation-interop-profile`
-- WIMSE receipt schema and fixtures, PR #2 (merged) and PR #5:
+- WIMSE receipt schema and fixtures, PR #2 (merged, merge commit `796dfd0`) and
+  PR #5 (head `c1fea58`):
   <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/2>,
   <https://github.com/webMethodMan/wimse-delegation-interop-profile/pull/5>
 - Public test vectors:
