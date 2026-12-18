@@ -16,6 +16,7 @@ compare different things.
 | --- | --- |
 | `nti.receipt.pq/4` receipts | `observed_status` |
 | `conformance/schema/nti-receipt-schema.json` (WIMSE fork) | `receiver_observation` |
+| `conformance/schema/nti-receipt-schema-v2.json` (WIMSE fork) | `receiver_observation`, five Merkle slots |
 
 ## 1. `unknown` vs `never-attempted`: NTI signs the intent state difference
 
@@ -111,6 +112,79 @@ much alone.
 Open: does AMEP order effects by the time it checked or by the time the
 revocation took effect? If it is check time, the two models disagree on which
 step was the first sound one after a revocation.
+
+## 4. Revision 2: status evidence and authority binding
+
+Review comment on this mapping asked for three things: bind the digest of the
+status response with its source, version and read time; bind the capability
+token reference and the signing key identifier inside the signed body; and report
+the integrity verdict and the authority verdict apart so a reader can see which
+layer refused. `nti.wimse.interop/2` is the answer to all three.
+
+### What is inside the signed body
+
+| Field | Where | Committed by |
+| --- | --- | --- |
+| `response_digest` | `receiver_observation` | Merkle slot 3 |
+| `source_id` | `receiver_observation` | Merkle slot 3 |
+| `source_version` | `receiver_observation` | Merkle slot 3 |
+| `recorded_at` | `receiver_observation` | Merkle slot 3 |
+| `revoked_at` | `receiver_observation` | Merkle slot 3, present and nullable |
+| `capability_token_ref` | `action` | Merkle slot 1 |
+| `signing_key_id` | top level | Merkle slot 5 |
+
+The root is five slots:
+
+```text
+1  action
+2  {"decision": ...}
+3  receiver_observation
+4  {"receipt_id": ..., "issued_at": ...}
+5  {"signing_key_id": ...}
+```
+
+Slot 5 is new and is the reason the revision number moves. Revision 1 carried no
+key identifier at all. A verifier that selects a key by name is only safe if the
+name is inside the root: otherwise the name can be re-pointed at another key
+after signing and every other check still passes. `signing_key_id` is
+`sha256:` + the SHA-256 of the ML-DSA-87 public key bytes, so a verifier holding
+the key can check the name as well as the signature.
+
+`capability_token_ref` was already inside `action` in revision 1, so it was
+already root-bound. It is listed here because the requirement named it, and
+because a swapped token reference now has a test that fails.
+
+### Two layers, three verdicts
+
+| Verdict | Question | Answers |
+| --- | --- | --- |
+| `integrity_verdict` | Are the bytes intact? | structure, canonicalisation, Merkle root, signature, `signing_key_id` against the supplied key |
+| `authority_verdict` | Does the claim stand? | status provenance, freshness, the grant that authorised it, the arrival conclusion |
+| `final_verdict` | What should a gate do? | the more severe layer, with exit code 0, 1 or 2 |
+
+Missing or stale status provenance fails closed as INCONCLUSIVE, never PASS.
+A definite integrity failure outranks an unknown, so an edited receipt is FAIL
+even if it is also missing a field, and the missing field is still listed.
+
+### Revision 1 is frozen, not silently invalidated
+
+Revision 1 receipts are published interop artifacts with pinned roots and a
+four-slot recipe. Adding a fifth slot changes every root, so revision 1 keeps its
+own recipe and is verified under it. The verifier refuses to check a receipt
+under a revision it does not name, because the two recipes are not
+interchangeable. Revision 1 receipts are reported with a note saying they predate
+the provenance requirement.
+
+The open question for the interop profile is whether revision 1 should be
+withdrawn once revision 2 is agreed. This document does not answer it.
+
+### Artifacts
+
+| What | Where |
+| --- | --- |
+| Schema, revision 2 | `conformance/schema/nti-receipt-schema-v2.json` in the WIMSE fork |
+| Six signed vectors with expected verdicts | `interop/wimse-v2/` in `Neutral-Trust-Infrastructure` |
+| Verifier | `nti-conformance` 0.4.0 |
 
 ## Reproducing
 
