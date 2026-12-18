@@ -6,8 +6,7 @@
   in the Community Group as a participant. This is not a W3C deliverable, is not on
   the Recommendation Track, and implies no W3C or Member endorsement.
 
-SHALL and SHOULD are used in the ISO/CEN sense; SHALL is equivalent to RFC 2119
-MUST.
+SHALL and SHOULD are used as defined in RFC 2119; SHALL is equivalent to MUST.
 
 ## 1. Problem
 
@@ -18,10 +17,9 @@ local and mutable, and a verifier without access to the deployer cannot tell "no
 arrival was observed" from "no arrival had been observed yet" — a distinction that
 decides whether an action happened at all.
 
-Regulated deployers already need the artefact this gap omits. EU AI Act Article 12
-requires automatic recording of events; Article 26(5) and (6) require deployer
-monitoring and retention. Evidence that must be produced to a third party has to
-be checkable after it has left the deployer's control.
+Deployers that must produce evidence to a third party already need the artefact
+this gap omits: a record that can be checked after it has left the deployer's
+control.
 
 ## 2. Proposal and scope
 
@@ -103,18 +101,18 @@ report the decision and the arrival verdict separately, SHALL NOT rewrite the
 recorded decision, and SHALL state that it establishes arrival only — not that the
 action was permitted.
 
-## 8. EU AI Act mapping
+## 8. What the receipt evidences
 
-| Article | What the receipt evidences | Limit |
+| Obligation class | What the receipt evidences | Limit |
 | --- | --- | --- |
-| 12 (record-keeping) | A signed record per evaluated action, bound to attempt and window | Does not evidence that every action produced a receipt |
-| 14 (human oversight) | A decision was recorded, signed and bound to the observation | Does not evidence that a human reviewed it |
-| 15 (accuracy, robustness, cybersecurity) | Integrity and authenticity of the record | Says nothing about model accuracy |
-| 19 (retention) | A sealed window existed and verifies offline | Does not enforce a retention schedule |
-| 26 (deployer obligations) | Deployer-side observation, sealed and checkable | Does not evidence the monitoring process |
+| Record-keeping | A signed record per evaluated action, bound to attempt and window | Does not evidence that every action produced a receipt |
+| Human oversight | A decision was recorded, signed and bound to the observation | Does not evidence that a human reviewed it |
+| Accuracy, robustness, cybersecurity | Integrity and authenticity of the record | Says nothing about model accuracy |
+| Retention | A sealed window existed and verifies offline | Does not enforce a retention schedule |
+| Deployer monitoring | Deployer-side observation, sealed and checkable | Does not evidence the monitoring process |
 
-An engineering mapping, not a legal opinion. No presumption of conformity under
-Article 40; not a harmonised standard.
+An engineering mapping, not a legal opinion. It confers no presumption of
+conformity and is not a standard.
 
 ## 9. Security and post-quantum considerations
 

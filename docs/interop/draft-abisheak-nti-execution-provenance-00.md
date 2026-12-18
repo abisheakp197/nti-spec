@@ -296,13 +296,12 @@ therefore does not need the personal data that a payload may contain.
 
 ## 10. Compliance Considerations
 
-The receipt is offered as supporting evidence for record-keeping obligations such
-as EU AI Act Article 12, and as an input to oversight (Article 14), robustness and
-cybersecurity (Article 15), retention (Article 19) and deployer monitoring
-(Article 26). It carries no presumption of conformity under Article 40, is not a
-harmonised standard, and does not discharge any obligation of a provider or
-deployer. Mapping an engineering artefact to a legal obligation is not a legal
-opinion, and this section should not be read as one.
+The receipt is offered as supporting evidence for record-keeping obligations, and
+as an input to oversight, robustness and cybersecurity, retention and deployer
+monitoring. It carries no presumption of conformity, is not a standard, and does
+not discharge any obligation of a provider or deployer. Mapping an engineering
+artefact to an obligation is not a legal opinion, and this section should not be
+read as one.
 
 ## 11. Implementation Status
 

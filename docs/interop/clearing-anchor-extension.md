@@ -1,9 +1,9 @@
 # The neutral clearing anchor: `nti.wimse.interop/3`
 
 Status: draft for comment. This document describes a revision that exists as
-running code and pinned vectors; it is not yet an agreed revision of anything.
-Written from the artifacts in `Neutral-Trust-Infrastructure/interop/wimse-v3/`,
-not from recollection.
+running code and pinned vectors in
+`Neutral-Trust-Infrastructure/interop/wimse-v3/`. It is written from those
+artifacts, not from recollection.
 
 ## What this revision adds
 
@@ -40,10 +40,10 @@ them, not by who fills them.
 | Status anchor | answers "is this grant still live" with provenance | `source_id`, `source_version`, `response_digest`, `recorded_at` |
 | Accepted-log trust store | states which logs, checkpoint keys and status sources a deployment accepts | a policy document with a `policy_id` |
 
-One operator may hold more than one role, and any number of qualified operators
-may hold each role. The vectors use two log identifiers (`example-a`,
-`example-b`) only because a duplicate-across-logs case needs two; the
-specification has no preferred log and no default.
+One implementation may fill more than one role, and each role may be filled by any
+number of independent implementations. The vectors use two log identifiers
+(`example-a`, `example-b`) only because a duplicate-across-logs case needs two; the
+specification defines no preferred log and no default.
 
 ## Field bindings
 
@@ -225,7 +225,7 @@ question the state answered.
 | Mode | Anchor required | Intended for |
 | --- | --- | --- |
 | `local` (default) | no | a deployment that issues and checks receipts inside its own boundary; offline receipts are allowed |
-| `high-assurance` | yes, and it must be accepted | cross-organisational or regulated use, where a third party has to be able to check the claim without trusting the issuer |
+| `high-assurance` | yes, and it must be accepted | cross-organisational use, where a third party has to check the claim without trusting the issuer |
 
 High-assurance mode refuses to run without a trust store, because without a policy
 nothing can be accepted and every anchor would be self-asserted. This is a usage
@@ -245,24 +245,9 @@ other's part, and the two are kept in separate inputs so that a disagreement is
 visible as a disagreement rather than resolved by whichever default the tool
 happened to ship with.
 
-This document defines no default log, no default trust store, no network access,
-and no operator. A verifier that shipped a default would be making the choice on
-the deployment's behalf.
-
-## Neutrality and licensing
-
-The roles above are interfaces. Nothing in this document requires a particular
-log, registry, status source or vendor, and nothing in it creates a fee,
-membership or licence obligation for an implementer. Any operator that publishes a
-conforming interface can be named in a deployment's trust store; the choice is the
-deployment's, and the vectors demonstrate the same receipt passing under one
-policy and being undecidable under another.
-
-The specification and its vectors are published under the Community Specification
-License 1.0, which grants a no-charge, royalty-free copyright and patent licence
-for implementations and permits the material to be submitted to another standards
-organisation. Conformance is demonstrated by the published vectors; it does not
-require membership of anything.
+This document defines no default log, no default trust store, and no network
+access. A verifier that shipped a default would be making the choice on the
+deployment's behalf.
 
 ## Conformance artifacts
 
@@ -291,6 +276,3 @@ the rules has to be a change to the table.
    clearing registry must publish a dense sequence, and what a gap means, is open.
 5. **Checkpoint algorithm set.** One signature family is used in the vectors. The
    allowed set, and how a policy names it, is open.
-6. **Withdrawal of earlier revisions.** Whether revisions 1 and 2 should be
-   withdrawn once revision 3 is agreed is still open, and this document does not
-   decide it.
