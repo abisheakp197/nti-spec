@@ -25,6 +25,10 @@ def check_links():
                 with open(filepath, "r", encoding="utf-8") as f:
                     content = f.read()
                     links = re.findall(r'!?\[[^\]]*\]\(([^)\s]+)', content)
+                    # Autolinks (<https://...>) are valid Markdown and are used
+                    # throughout the docs; without this they were never checked.
+                    links += re.findall(r'<(https?://[^>\s]+)>', content)
+                    links = list(dict.fromkeys(links))
                     for url in links:
                         if url.startswith(("#", "mailto:", "data:")):
                             continue

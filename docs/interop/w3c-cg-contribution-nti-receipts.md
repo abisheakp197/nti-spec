@@ -1,6 +1,6 @@
 # Cryptographic Execution-Provenance Receipts for AI Agents (NTI Layer)
 
-- **Contribution to:** W3C AI Agent Protocol Community Group (AIWSS track)
+- **Contribution to:** W3C AI Agent Protocol Community Group (<https://www.w3.org/community/agentprotocol/>)
 - **Version:** 1.0.0-draft · 15 December 2026
 - **Status:** Community Group contribution for discussion. The author participates
   in the Community Group as a participant. This is not a W3C deliverable, is not on
@@ -148,7 +148,11 @@ yet public documents.
 
 ## 11. Request to the group
 
-Which track should incubate this — the agent-protocol track, the security and
-identity track, or a dedicated evidence-and-audit task force? No endorsement is
-requested. The contribution is offered as a starting text, and the author will
-fold it into whichever track the group prefers.
+Should this be incubated here, in the Agent Trust Protocol Community Group (whose
+mission covers agent identity, trust and privacy), or in a dedicated task force?
+No endorsement is requested. The contribution is offered as a starting text, and
+the author will fold it into whichever group or track prefers to carry it.
+
+Comments are welcome as issues at
+<https://github.com/w3c-cg/ai-agent-protocol/issues/new> or on the group mailing
+list, <https://lists.w3.org/Archives/Public/public-agentprotocol/>.
