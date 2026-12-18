@@ -236,6 +236,20 @@ The field adds to the RESUME receipt only; it does not add, remove, or rename a 
 
 `authority_revoked` is the issuing authority's decision (only the direct delegator who granted the authority can revoke it), not the executing side's; a signed justification cannot un-revoke it. `authority_not_determined` is an absence of information (registry unreachable / stale root), not a judgment; a signature cannot convert "unknown" into "known". An exemption MUST NOT buy back the fail-closed property: `authority_revoked` and `authority_not_determined` MUST NOT be resumed on `exemption`.
 
+#### Mapping to the wire boundary: `incomplete_check` and `authority_not_determined`
+
+The receipt and the wire are different layers, and this section keeps them separate. When a status check cannot be completed, the receipt records an `incomplete_check` block whose `reason` is one of the closed §6.1 set: `tryLater`, `not_authoritative`, `internal_error`. At the wire boundary, every `incomplete_check` maps onto the single wire value `authority_not_determined`.
+
+The mapping is one-directional. The receipt MAY name the wire value its `incomplete_check` maps onto; the wire value MUST NOT depend on the receipt's presence. A `PAUSE` record with no receipt attached is still a well-formed record, and it still reads `authority_not_determined` at the boundary.
+
+Fail-closed semantics are explicit: an unknown or unavailable status is INCONCLUSIVE, not PASS. It MUST NOT be read as an implicit pass or allow, and it never rewrites the recorded decision.
+
+The wire value set remains closed at five values. The `incomplete_check` reasons are receipt-side detail — they explain why no determination was possible — and MUST NOT be added as wire values.
+
+**OCSP lineage.** The reason set descends from OCSP (RFC 6960, Section 2.3), where `tryLater` and `internalError` are response statuses: statements about the response, not about the certificate. An OCSP responder that cannot answer — temporarily, or because it is not authoritative for the certificate in question — does not thereby answer "good". NTI-1 keeps the same separation. An incomplete check is an absence of an answer, recorded in the receipt so the halt is auditable; it is never a positive status determination. That is why the boundary collapses all three reasons to the one wire value that names an absence: `authority_not_determined`.
+
+The exact JSON schema for the `incomplete_check` block is in `conformance/issue-22/incomplete_check.schema.json`, so that third parties can validate the block and recompute the check outcome from the receipt.
+
 ### 6.3 Normative References — LGD Transition Contract
 
 The state-machine sequence, the `resume_basis` field, and the `incomplete_check` reason set defined in §6.1–§6.2 are normatively specified in the *NTI x LGD transition-contract spec — v0.1.4* (Xinghua Zhao, 2026-10-30). Canonical, byte-for-byte copy:
