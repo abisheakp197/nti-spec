@@ -12,7 +12,7 @@ This list matches the maintainer list in the reference implementation repository
 | Name | Role | Project / Organization | GitHub |
 | :--- | :--- | :--- | :--- |
 | Abisheak P. | Lead Architect | NTI (Neutral Trust Infrastructure) | [@abisheakp197](https://github.com/abisheakp197) |
-| Steven Zhao (Xinghua) | Initial TSC Member (Standards Capacity) | Independent Researcher | [@zhaoxinghua09-cell](https://github.com/zhaoxinghua09-cell) |
+| Steven Zhao (Xinghua) | Initial TSC Member (Standards Capacity) | Independent Researcher | GitHub `zhaoxinghua09-cell` — the account returned 404 when checked on 2026-12-26, so it is recorded as text rather than a dead link |
 | Larry Lewis | Initial TSC Member | Personal Capacity (W3C ATP CG Chair — separate affiliation) | [@bigblackcoder](https://github.com/bigblackcoder) |
 
 ## Maintainer Affiliations

@@ -35,7 +35,12 @@ This document specifies NTI-1, a draft specification for post-quantum, zero-trus
 * **Append-only hash chain:** A sequence of events in which each event commits to its predecessor's hash. This is the Pillar 4 audit trail.
 * **Merkle accumulator:** A tree whose root commits to a set and changes on revocation. This is the Section 6 revocation registry.
 * **PQC:** Post-Quantum Cryptography.
-* **Dilithium5:** CRYSTALS-Dilithium5, a NIST Level 5 post-quantum signature algorithm.
+* **ML-DSA-87:** the NIST FIPS 204 post-quantum signature algorithm (security category 5). Earlier drafts of this document, and the wire examples below, called it CRYSTALS-Dilithium5; the reference implementation writes `"alg": "ML-DSA-87"`. Same algorithm, standardised name.
+
+  The conformance fixture `conformance/identity.json` and the check in
+  `conformance/validate.py` still carry the pre-standard string `CRYSTALS-Dilithium5`. Renaming the
+  fixture is a separate change with its own review; until then a reader should expect both strings
+  and treat them as one algorithm.
 
 ## 3. The 5 Pillars & Data Structures
 
@@ -134,7 +139,7 @@ A delegation issues authority from an issuer principal to a subject agent, attac
     ]
   },
   "revocation_registry_uri": "urn:nti:revocation-registry:merkle-root",
-  "algorithm": "CRYSTALS-Dilithium5",
+  "algorithm": "ML-DSA-87",
   "issuer_signature": "3045022100e4...dsa87_signature_bytes..."
 }
 ```
@@ -160,14 +165,14 @@ An invocation passes capability delegation chains alongside concrete operation a
   ],
   "invoker_id": "did:nti:agent:ag-8834-worker-finance",
   "timestamp": "2026-11-05T14:30:00Z",
-  "algorithm": "CRYSTALS-Dilithium5",
+  "algorithm": "ML-DSA-87",
   "invoker_signature": "3046022100c8...agent_secret_key_signed_invocation..."
 }
 ```
 
 ### 3.7 The NTI Sidecar
 
-The NTI sidecar sits between the agent and the network. It addresses two primary threats: agents going rogue and agents failing to keep secrets. The sidecar holds the agent's secret keys, signs on behalf of the agent, and enforces a policy on what goes in and out of the agent. The agent itself never has access to the raw secret keys, protecting it from prompt injection attacks that attempt to exfiltrate credentials.
+The NTI sidecar sits between the agent and the network. It addresses two primary threats: agents going rogue and agents failing to keep secrets. The sidecar holds the agent's secret keys, signs on behalf of the agent, and enforces a policy on what goes in and out of the agent. The agent itself never has access to the raw secret keys, so a prompt injection that persuades the agent to reveal its credentials obtains nothing. That narrows one consequence of a compromised agent; it does not prevent prompt injection, and it does not stop a persuaded agent from requesting an action the policy then has to refuse.
 
 ```mermaid
 flowchart LR
@@ -175,7 +180,7 @@ flowchart LR
     SIDECAR -->|"signed action + policy check"| NETWORK["Network / Target Resource"]
     NETWORK -->|"response"| SIDECAR
     SIDECAR -->|"policy-filtered response"| AGENT
-    KEYS["Agent secret keys (ML-DSA-87 (Dilithium5))"] -.->|"held by, never exposed to agent"| SIDECAR
+    KEYS["Agent secret keys (ML-DSA-87 / FIPS 204)"] -.->|"held by, never exposed to agent"| SIDECAR
 ```
 
 ## 4. Compliance Levels
@@ -203,7 +208,7 @@ To enforce continuous runtime revocation without corrupting atomic execution, NT
 
 `REGISTERED -> GATE_PASSED -> ACTIVE -> ANOMALY -> PAUSE -> ROLLBACK -> REVERIFY -> RESUMED`
 
-> **Reference (draft for comment).** The state-machine logic and the `resume_basis` field below are drawn from the *NTI x LGD transition-contract spec - v0.1.4*, prepared by Xinghua Zhao (2026-10-30). That document is **draft for comment and explicitly "not agreed" by either side** (see its sec.0.1 / sec.0.3); it carries no standards-body weight outside its originating thread. It is linked here as a working reference for implementers, not as a ratified normative annex. Canonical, byte-for-byte copy: <https://github.com/zhaoxinghua09-cell/nti-lgd-transition-contract/blob/679b6e4445fb84e26cc051cda3b0ebed3d5526c3/nti-transition-contract-spec-v0.1.4.md>
+> **Reference (draft for comment).** The state-machine logic and the `resume_basis` field below are drawn from the *NTI x LGD transition-contract spec - v0.1.4*, prepared by Xinghua Zhao (2026-10-30). That document is **draft for comment and explicitly "not agreed" by either side** (see its sec.0.1 / sec.0.3); it carries no standards-body weight outside its originating thread. It is linked here as a working reference for implementers, not as a ratified normative annex. Copy held in this repository: [contracts/nti-transition-contract-spec-v0.1.4.md](./contracts/nti-transition-contract-spec-v0.1.4.md). The original was hosted in the author's GitHub account, which returned 404 on 2026-12-26; the copy is otherwise unedited apart from provenance links that pointed there. That copy is not normative.
 
 ### 6.1 Fail-Closed Semantics (`incomplete_check`)
 
@@ -238,10 +243,10 @@ The field adds to the RESUME receipt only; it does not add, remove, or rename a 
 
 ### 6.3 Normative References — LGD Transition Contract
 
-The state-machine sequence, the `resume_basis` field, and the `incomplete_check` reason set defined in §6.1–§6.2 are normatively specified in the *NTI x LGD transition-contract spec — v0.1.4* (Xinghua Zhao, 2026-10-30). Canonical, byte-for-byte copy:
+The state-machine sequence, the `resume_basis` field, and the `incomplete_check` reason set defined in §6.1–§6.2 are normatively specified in the *NTI x LGD transition-contract spec — v0.1.4* (Xinghua Zhao, 2026-10-30). Copy held in this repository (provenance links de-linked on 2026-12-26, text otherwise unchanged):
 
-* **Specification:** <https://github.com/zhaoxinghua09-cell/nti-lgd-transition-contract/blob/679b6e4445fb84e26cc051cda3b0ebed3d5526c3/nti-transition-contract-spec-v0.1.4.md>
-* **Reference implementation:** `lgd-medai-demo` (`lgd_medai_demo.py`, zero-dependency, independently verifiable via VERIFICATION.md) — <https://github.com/zhaoxinghua09-cell/lgd-medai-demo>
+* **Specification:** [contracts/nti-transition-contract-spec-v0.1.4.md](./contracts/nti-transition-contract-spec-v0.1.4.md) (copy of the author's draft; the original repository returned 404 on 2026-12-26)
+* **Reference implementation:** `lgd-medai-demo` (`lgd_medai_demo.py`, zero-dependency, independently verifiable via VERIFICATION.md), hosted by its author at `github.com/zhaoxinghua09-cell/lgd-medai-demo` — that account returned 404 on 2026-12-26, so no repository copy of it is claimed here
 
 Tymofii (aeoess) has contributed **candidate** test vectors for the two finish-or-stop contracts `FINISH_THEN_STOP` and `STOP_AT_CHECKPOINT` in [PR #206](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/206) to the APS conformance suite, derived from v0.1.4 and the public-agentprotocol thread (0108/0088/0090/0121). The cases are **candidates for review** — the author states no runtime has been run against them and they are not a conformance result.
 

@@ -129,7 +129,7 @@ the Community Specification License 1.0 (CSL) and its framework.
 
 ```text
 - https://github.com/abisheakp197
-- https://github.com/zhaoxinghua09-cell
+- `github.com/zhaoxinghua09-cell` — the account returned 404 when checked on 2026-12-26; recorded as text so the proposal does not carry a dead link
 - https://github.com/bigblackcoder
 ```
 

@@ -1,5 +1,8 @@
 # NTI × LGD transition-contract spec — v0.1.4
 
+> Provenance note (2026-12-26): links to the author's GitHub account were converted to inline code
+> because the account returns 404. The specification text is otherwise unchanged.
+
 Prepared by Xinghua Zhao, 2026-10-30. This note locks the three transition contracts for the NTI runtime-halt integration discussed on the agent-protocol thread, and states the registry split as a working proposal. Nothing here commits either side to code; it is the base text for the conformance test family.
 
 **Revision note (v0.1.4, 2026-10-30):** adds §2.4 — the `resume_basis` field (evidence | exemption) and its two exemption boundaries — proposed on the agent-protocol thread in reply to the VOC justification-receipt discussion. v0.1.3 remains frozen; this file is the v0.1.4 release and carries its own fingerprint.
@@ -124,7 +127,7 @@ Two layers stay distinct:
 
 ## 5. Reference implementation (already runnable, unchanged)
 
-LGD-MedAI Demo v0.1 — <https://github.com/zhaoxinghua09-cell/lgd-medai-demo>
+LGD-MedAI Demo v0.1 — `github.com/zhaoxinghua09-cell/lgd-medai-demo` (recorded as text: the account returned 404 on 2026-12-26)
 
 - **Pinned revision (file-level, not repository-level):** the demonstration artefact is `lgd_medai_demo.py` as committed in `038a4eb` (2026-09-26, the v0.1 release commit). That file has not changed since. The repository itself has moved — HEAD at the time of writing is `6cdd0ab` (2026-10-05, CI only) — so pinning the repository would have made "unchanged" false within a week. "Unchanged" in this section means unchanged for that file.
 - **Acceptance criterion source:** the README at `038a4eb` printed the pause tag as `PAUSED`; a later commit (`566c540`, 2026-09-27) corrected it to `PAUSE`, which is what the program actually emits. The criterion used here is the corrected one. Anyone reading the README at the pinned commit will see the stale tag, so the criterion is stated here rather than left to that file.
@@ -163,7 +166,7 @@ No item on this list is closed by silence. Section 0.3 applies to objections to 
 | §4 | RFC 9882, ML-DSA in CMS | <https://www.rfc-editor.org/info/rfc9882> |
 | §4 | RFC 9964, ML-DSA for JOSE and COSE | <https://www.rfc-editor.org/info/rfc9964> |
 | §2.3 | Regulation (EU) No 910/2014, Art. 28 | <https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0910-20240520> |
-| §5 | Reference implementation repository | <https://github.com/zhaoxinghua09-cell/lgd-medai-demo> |
+| §5 | Reference implementation repository | `github.com/zhaoxinghua09-cell/lgd-medai-demo` (the account returned 404 on 2026-12-26) |
 
 ---
 

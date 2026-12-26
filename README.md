@@ -9,7 +9,15 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abisheakp197/nti-spec/badge)](https://scorecard.dev/viewer/?uri=github.com/abisheakp197/nti-spec)
 [![NTI Version](https://img.shields.io/badge/NTI--1-v1.0.0--draft-blue.svg)](./VERSION)
 
-**Neutral Trust Infrastructure — Specification 1 (NTI-1)** is a draft specification for post-quantum, zero-trust governance of autonomous AI agents. NTI-1 defines formal technical requirements across five core pillars, establishing verifiable trust, non-repudiation, and BFT multi-agent consensus for enterprise deployment environments.
+**Neutral Trust Infrastructure — Specification 1 (NTI-1)** is a draft specification for an open-source federated trust and execution-evidence layer for AI agents, robots and autonomous machines. Its purpose is to make execution evidence portable and independently verifiable across organisational boundaries: it defines what a producer must state, and what a receiver must check, before a record is treated as usable evidence.
+
+Its three principal use cases are:
+
+1. **Organisation-to-organisation evidence exchange** — one party produces evidence for an action; another verifies it with its own keys and its own expectation.
+2. **Agent-to-agent delegation and verification** — a delegated capability, and the action taken under it, can be checked by a party that did not issue either.
+3. **Machine-to-machine service delivery and reconciliation** — what was ordered, delivered and observed can be compared by both sides without a shared database.
+
+NTI-1 defines formal requirements across five core pillars. It is not a payment or financial settlement protocol, not a general AI security product, and not a replacement for an identity, authorisation or observability system your organisation already runs; it is the layer that lets those systems' outputs be verified by someone else. MCP is one possible integration route, not the whole design.
 
 ---
 
@@ -25,11 +33,29 @@
 
 ---
 
+## Start here if you are evaluating or integrating
+
+The specification says what is required. The reference implementation repository is where you can run it, break it and integrate it: <https://github.com/abisheakp197/Neutral-Trust-Infrastructure>
+
+| If you want to | Go to |
+| :--- | :--- |
+| understand NTI in a few minutes | [README](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/README.md) and [QUICKSTART](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/QUICKSTART.md) |
+| install it and run a demonstration | [First Integration Kit](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/docs/first-integration-kit.md) |
+| integrate it into an application you own | [Integration and evaluation guide](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/docs/integration-and-evaluation.md) |
+| reproduce the tests and judge the claims yourself | [Technical evaluation guide](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/docs/technical-evaluation-guide.md) |
+| read the normative text | [NTI-1.md](./NTI-1.md) and the [receipt formats](./docs/interop/) |
+| run the published vectors | [`conformance/`](./conformance) and [`vectors/`](./vectors) |
+| see who has done what, and what nobody has done | [ADOPTERS.md](./ADOPTERS.md) |
+
+An evaluation is not an adoption, and this project reports the difference. No organisation uses NTI in a production workflow today.
+
+---
+
 ## What NTI-1 Defines
 
 NTI-1 specifies the **5 core pillars** that any compliant AI agent system MUST implement:
 
-1. **Principal-Bound Identity** — Non-repudiable identifiers tied to the responsible legal party (human or enterprise), delegated to the agent via post-quantum signatures (CRYSTALS-Dilithium5).
+1. **Principal-Bound Identity** — Non-repudiable identifiers tied to the responsible legal party (human or enterprise), delegated to the agent via post-quantum signatures (ML-DSA-87, FIPS 204 — the standardised name for what FIPS 204 drafts called CRYSTALS-Dilithium5).
 2. **Governance** — Zero-trust capability model enforcing granular caveats (expiration, max executions, value limits, and path restrictions).
 3. **Consensus** — Byzantine Fault Tolerant (BFT) threshold decision validation for high-value multi-agent workflows.
 4. **Audit** — Cryptographically tamper-evident, SHA-256 Merkle-chained event logs with exportable history.
@@ -40,8 +66,8 @@ NTI-1 specifies the **5 core pillars** that any compliant AI agent system MUST i
 ## Compliance Levels
 
 - **NTI-1 Level 1 (Basic)** — Requires Pillars 1 (Principal-Bound Identity) and 4 (Audit). Recommended for non-critical internal tools.
-- **NTI-1 Level 2 (Full)** — Requires all 5 Pillars. Recommended for regulated production agent workflows.
-- **NTI-1 Level 3 (Enterprise)** — Requires all 5 Pillars + Hardware Security Module (HSM) key storage, SOC 2 Type II, ISO 27001, and 99.99% availability SLA. Recommended for banking, healthcare, and government systems.
+- **NTI-1 Level 2 (Full)** — Requires all 5 Pillars. The level a deployment would aim at when the workflow matters; it does not by itself make an implementation production-ready, and the reference implementation's limitations are listed in its repository.
+- **NTI-1 Level 3 (Enterprise)** — Additionally requires Hardware Security Module (HSM) key storage and an operational audit trail. The levels are draft requirements for implementers to aim at; **the specification does not certify any of them, and this project holds no SOC 2, ISO 27001 or availability attestation.** No organisation has demonstrated any level against this draft. A deploying organisation's own auditors decide what its compliance obligations are, and NTI evidence is an input to that, not a substitute.
 
 ---
 
@@ -154,9 +180,9 @@ graph TD
         WRAP["Framework Wrappers (LangChain, CrewAI, AutoGen)"]
     end
 
-    subgraph VAL["Validation & Certification"]
+    subgraph VAL["Validation (no certification body exists)"]
         VAL_SCRIPT["Conformance Validator (conformance/validate.py)"]
-        CERT["NTI Registry / Certification"]
+        SELF["Self-assessed result published by the implementer"]
     end
 
     SPEC -->|Defines Rules & Requirements| LAYERS
@@ -164,5 +190,5 @@ graph TD
     LEVELS -->|Requires Compliance From| IMPL
     IMPL -->|Generates Artifacts & Logs| VAL_SCRIPT
     CONF_TESTS -->|Provides Validation Suites| VAL_SCRIPT
-    VAL_SCRIPT -->|Verifies Compliance| CERT
+    VAL_SCRIPT -->|Produces Evidence Of| SELF
 ```

@@ -49,6 +49,23 @@ Review of NTI-1 at defined boundaries. An entry requires a named reviewer or a p
 
 | Reviewer | Scope | Public artifact |
 | :--- | :--- | :--- |
-| _none recorded yet_ | — | — |
+| Buzz HiveLife, Hive Life Haven Inc. (Riverview, New Brunswick, Canada) — 2026-12-23 | independent clean-environment reproduction of `nti-conformance` 0.5.0 with `ube-foundation` 0.5.1 against the published vectors: PASS/FAIL/INCONCLUSIVE, self-tests, canonicalisation parity and the `nti-spec` vectors all matched | [`NTI-CONFORMANCE-REPRO-2026-12-23.md`](https://github.com/Buzz-Hive-Life/agent-authority-adherence/blob/main/docs/verdicts/NTI-CONFORMANCE-REPRO-2026-12-23.md), report SHA-256 recorded as `2704cca28cce6775ea5970f72383bfc509079d415f82523deca06669d5589bb1` |
+
+A reproduction confirms that the tools behave as published on one machine. It is evidence that the
+artefacts work outside the maintainer's environment; it is not an endorsement, not adoption, and not
+a statement that any receipt describes something that happened.
+
+## Test-case contributions
+
+Cases supplied by someone else, with an expected verdict recorded before they were run, are how
+disagreement becomes visible. A contribution is not an endorsement of NTI.
+
+| Contributor | Contribution | Where |
+| :--- | :--- | :--- |
+| Njal Gaute Soll (REHT), 2026-12 | 31 reciprocal vectors across receipt revisions 1, 2 and 3, each with an expected verdict (11 `PASS`, 11 `FAIL`, 9 `INCONCLUSIVE`); `run_all.py` exits non-zero on any difference | [`interop/external/njal-2026-12/`](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/tree/main/interop/external/njal-2026-12) |
+
+The wider records — participant evaluation packages, participant-reported reruns, a SCITT ledger
+registration and the standards participation — are kept, with their limits, in the reference
+implementation repository: [ADOPTERS.md](https://github.com/abisheakp197/Neutral-Trust-Infrastructure/blob/main/ADOPTERS.md).
 
 The previously listed, unattributed "independent individual researcher" entry was removed. It named no reviewer and cited no artifact, so under the rule at the top of this file it was not an adopter record. If that review happened, re-add it with the reviewer's name or a link to the report and it will be listed immediately.
