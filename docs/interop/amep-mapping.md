@@ -160,11 +160,34 @@ because a swapped token reference now has a test that fails.
 | --- | --- | --- |
 | `integrity_verdict` | Are the bytes intact? | structure, canonicalisation, Merkle root, signature, `signing_key_id` against the supplied key |
 | `authority_verdict` | Does the claim stand? | status provenance, freshness, the grant that authorised it, the arrival conclusion |
-| `final_verdict` | What should a gate do? | the more severe layer, with exit code 0, 1 or 2 |
+| `final_verdict` | What should a gate do? | `PASS`, `FAIL` or `INCONCLUSIVE`, with exit code 0, 1 or 2 |
 
 Missing or stale status provenance fails closed as INCONCLUSIVE, never PASS.
 A definite integrity failure outranks an unknown, so an edited receipt is FAIL
 even if it is also missing a field, and the missing field is still listed.
+
+The overall verdict stays three-valued. A layer that was never put to its
+question -- because an earlier layer refused the document, so the status
+questions were never asked of these bytes -- reports `NOT EVALUATED`, which is a
+*layer* state and never a fourth overall word. Combining the layers follows one
+rule: a definite contradiction is `FAIL`, and a layer that could not answer,
+including one that was never reached, is `INCONCLUSIVE`.
+
+An `INCONCLUSIVE` carries a reason code, so a reader can tell the two repairs
+apart:
+
+| Code | Meaning | What a receiver does |
+| --- | --- | --- |
+| `NOT_EVALUABLE` | the evidence needed to ask the question is absent or could not be bound to this receipt | supply it, or hold |
+| `STALE` | the evidence was read and does not describe the instant asked about | ask the source again |
+
+A consumer that compares `final_verdict` against `PASS`/`FAIL`/`INCONCLUSIVE`
+needs no change; a consumer that logs a single word for every non-pass loses the
+distinction between "nothing to read" and "read too long ago".
+
+A `FAIL` carries a code only when a layer above the refusing one was never
+reached, so the report names both the contradiction and the question that was
+never put. The verdict still decides the gate: a code never softens a `FAIL`.
 
 ### Revision 1 is frozen, not silently invalidated
 

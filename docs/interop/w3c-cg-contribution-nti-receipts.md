@@ -89,6 +89,18 @@ disputed receipt can be diagnosed without guessing which parser produced it.
 INCONCLUSIVE SHALL NOT be reported as FAIL, and SHALL NOT be reported as PASS on
 grounds that no contrary evidence was found.
 
+A check that was never put to its question -- because an earlier check refused the
+document -- SHALL be reported as `NOT EVALUATED`. That is a per-check state and
+SHALL NOT become a fourth overall verdict.
+
+An INCONCLUSIVE SHOULD carry a reason code: `NOT_EVALUABLE` when the evidence
+needed to ask is absent or could not be bound to the receipt, and `STALE` when it
+was read and does not describe the instant asked about. The codes refine
+INCONCLUSIVE; they SHALL NOT be used to convert a FAIL into an INCONCLUSIVE or an
+INCONCLUSIVE into a PASS. A FAIL MAY carry a code when a check above the refusing
+one was never put to its question, and a reader SHALL decide from the verdict
+first, so that a code cannot soften a FAIL.
+
 ## 7. Zero-arrival semantics (Cases A and B)
 
 Same receiver, same log, same attempt, both carrying `decision: "Allow"`:

@@ -201,7 +201,33 @@ ground that no contrary evidence was found. A FAIL states what is wrong; an
 INCONCLUSIVE states what is unknown. Collapsing them lets an unreachable registry
 become an approved action.
 
-### 6.3 Exit codes
+An INCONCLUSIVE answers a question that was put. A question that was never put --
+because an earlier check refused the document, so the later question was never
+asked of these bytes -- is `NOT EVALUATED`. That is a per-check state and never a
+fourth overall verdict: an overall answer of NOT EVALUATED would let a reader
+treat an unasked question as an answered one.
+
+### 6.3 Reason codes
+
+An INCONCLUSIVE SHOULD carry a reason code, because the two repairs are
+different:
+
+| Code | When | Receiver action |
+| --- | --- | --- |
+| `NOT_EVALUABLE` | the evidence needed to ask the question is absent, unreadable, or could not be bound to this receipt | supply it, or hold |
+| `STALE` | the evidence was read and does not describe the instant asked about: outside the freshness window, or recorded after the subject it speaks about | ask the source for a current answer |
+
+The codes refine INCONCLUSIVE; they do not add a verdict, and they do not move a
+reading. A verifier that reports only the three verdicts is conformant; a
+verifier that reports a reason code MUST NOT use one to turn a FAIL into an
+INCONCLUSIVE or an INCONCLUSIVE into a PASS.
+
+A FAIL MAY carry a code as well, when a check above the refusing one was never
+put to its question: the finding and the unasked question are both true of the
+same document. A reader MUST decide the outcome from the verdict first, so a code
+can never soften a FAIL.
+
+### 6.4 Exit codes
 
 Implementations that expose a process exit code SHOULD use 0, 1 and 2 as above, so
 that a pipeline can distinguish a finding from an indeterminate result.
