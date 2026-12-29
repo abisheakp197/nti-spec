@@ -185,6 +185,20 @@ A consumer that compares `final_verdict` against `PASS`/`FAIL`/`INCONCLUSIVE`
 needs no change; a consumer that logs a single word for every non-pass loses the
 distinction between "nothing to read" and "read too long ago".
 
+A layer the receipt does not engage at all reports `NOT APPLICABLE`, not `PASS`:
+nothing was skipped, and `PASS` would claim an answer to a question nobody put. It
+ranks with `PASS` when layers combine, so the overall verdict is unchanged. Both
+of the layer words that are not verdicts — `NOT EVALUATED` and `NOT APPLICABLE` —
+are layer state only.
+
+An authority answer also names what it rests on, in `authority_evidence`:
+`issuer_account` (the receipt's own root-bound status fields), `status_source` (a
+supplied `nti.status-response/1` that verified and bound to the receipt),
+`unverified_status_source`, `absent`, or `null` when the layer was not applicable
+or never reached. The verdict says whether the answer held; the provenance says
+who gave it, and a receiver that needs the status source's own word must ask for
+it. See [`docs/revision-2/README.md`](../revision-2/README.md).
+
 A `FAIL` carries a code only when a layer above the refusing one was never
 reached, so the report names both the contradiction and the question that was
 never put. The verdict still decides the gate: a code never softens a `FAIL`.
