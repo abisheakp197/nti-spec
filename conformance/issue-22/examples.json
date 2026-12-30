@@ -1,0 +1,67 @@
+{
+  "invalid": [
+    {
+      "block": {
+        "reason": "timeout",
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Reason outside the closed section 6.1 set"
+    },
+    {
+      "block": {
+        "reason": "tryLater",
+        "wire_value": "authority_valid"
+      },
+      "case": "Block claims the wire value is a positive determination: an unavailable answer read as a good answer (the OCSP error Lee's lineage point excludes)"
+    },
+    {
+      "block": {
+        "reason": "tryLater",
+        "wire_value": "tryLater"
+      },
+      "case": "A receipt-side reason leaked onto the wire as a new wire value (the wire set stays closed)"
+    },
+    {
+      "block": {
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Missing reason: the block does not say why the check was incomplete"
+    },
+    {
+      "block": {
+        "detail": "registry did not answer in 5s",
+        "reason": "tryLater",
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Undeclared field: the block is a closed object"
+    }
+  ],
+  "note": "valid cases MUST validate against incomplete_check.schema.json; invalid cases MUST NOT. The one-directional rule of NTI-1.md section 6.2 is a record-level property (a PAUSE record with no receipt attached is still well-formed) and is stated in README.md; it cannot be expressed by this block schema alone.",
+  "schema": "incomplete_check.schema.json",
+  "title": "incomplete_check block examples for issue #22",
+  "valid": [
+    {
+      "block": {
+        "reason": "tryLater",
+        "registry_kind": "revocation",
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Registry unreachable (compare vectors/public-test-vectors.json case nti-lgd-001)"
+    },
+    {
+      "block": {
+        "reason": "not_authoritative",
+        "registry_kind": "trust",
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Registry not authoritative (compare case nti-lgd-002)"
+    },
+    {
+      "block": {
+        "reason": "internal_error",
+        "wire_value": "authority_not_determined"
+      },
+      "case": "Internal error during status resolution (compare case nti-lgd-003); registry_kind omitted, as the schema permits"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$id": "https://abisheakp197.github.io/nti-spec/conformance/issue-22/incomplete_check.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The incomplete_check block a receipt carries when a status check cannot be completed (NTI-1.md section 6.1) and its one-directional mapping onto the wire value authority_not_determined (NTI-1.md section 6.2). The block is receipt-side detail: it may name the wire value it maps onto, but the wire value never depends on the block's presence, and the reasons are never wire values themselves.",
+  "properties": {
+    "reason": {
+      "description": "Why the status check could not be completed. Closed set, NTI-1.md section 6.1: tryLater (temporary network unavailability), not_authoritative (queried registry cannot provide authoritative status), internal_error (unhandled exception during status resolution).",
+      "enum": [
+        "tryLater",
+        "not_authoritative",
+        "internal_error"
+      ],
+      "type": "string"
+    },
+    "registry_kind": {
+      "description": "Which registry the incomplete check was against. NTI-1.md section 6.1 distinguishes the revocation registry from the trust registry. Optional: records the check's target where the receipt carries it, so a third party can recompute the check outcome.",
+      "enum": [
+        "revocation",
+        "trust"
+      ],
+      "type": "string"
+    },
+    "wire_value": {
+      "const": "authority_not_determined",
+      "description": "The wire-boundary value this outcome maps onto. Every incomplete_check maps onto this single value; the mapping is one-directional (NTI-1.md section 6.2).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reason",
+    "wire_value"
+  ],
+  "title": "NTI-1 incomplete_check block",
+  "type": "object"
+}
